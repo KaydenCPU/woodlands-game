@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#17231c">
+  <meta name="description" content="WOODLANDS — explore, gather, build, and survive in a procedural voxel wilderness.">
+  <title>WOODLANDS — A Wilderness Sandbox</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#101812;--panel:rgba(20,32,24,.94);--panel2:#1d2b21;--line:rgba(191,215,170,.18);--text:#f0f1e8;--muted:#a7b5a2;--soft:#778b77;--green:#b4d58d;--green2:#7eaa69;--gold:#e4c78b;--red:#e18479;--shadow:0 24px 70px rgba(0,0,0,.42)}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111a14;color:var(--text);font-family:'DM Sans','Manrope',Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}#app{position:fixed;inset:0;overflow:hidden;background:#111a14}#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+.hidden{display:none!important}.boot-screen{position:absolute;z-index:100;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#24372a 0,#111a14 70%);transition:opacity .5s}.boot-mark{width:55px;height:55px;border:1px solid rgba(180,213,141,.6);border-radius:17px;display:grid;place-items:center;color:var(--green);font-size:31px;font-weight:800;margin-bottom:18px;box-shadow:0 0 45px #9fca7230}.boot-title{font-family:Manrope,sans-serif;font-size:27px;letter-spacing:9px;font-weight:800}.boot-subtitle{font-size:9px;letter-spacing:4px;color:#93a58d;margin-top:9px}.boot-progress{width:190px;height:2px;background:#354638;margin-top:29px;overflow:hidden}.boot-progress span{display:block;height:100%;width:40%;background:var(--green);animation:loadbar 1.4s ease-in-out infinite alternate}.boot-status{font-size:10px;color:#91a28e;margin-top:12px;letter-spacing:1px}@keyframes loadbar{from{transform:translateX(-10%)}to{transform:translateX(160%)}}
+.fatal-error{position:absolute;z-index:200;inset:0;background:#101812;display:grid;place-items:center;padding:20px}.fatal-card{width:min(460px,100%);padding:36px;background:#1b2a20;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.fatal-card h2{font-size:27px;margin:10px 0}.fatal-card p{color:var(--muted);line-height:1.6}.muted{font-size:12px}
+.screen{position:absolute;z-index:10;inset:0;overflow:auto}.menu-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,14,9,.88) 0%,rgba(7,14,9,.63) 42%,rgba(7,14,9,.12) 100%),linear-gradient(0deg,rgba(5,11,7,.72),transparent 30%,rgba(7,14,9,.18))}.menu-topline{position:absolute;left:5.5%;right:5.5%;top:34px;display:flex;justify-content:space-between;align-items:center}.brand-lockup{display:flex;align-items:center;gap:11px;font-family:Manrope,sans-serif;font-weight:800;font-size:14px;letter-spacing:4px}.brand-icon{color:var(--green);font-size:21px}.top-actions{display:flex;gap:22px;align-items:center}.build-label{font-size:9px;letter-spacing:2px;color:#b3c0ac}.icon-btn,.hud-icon{width:38px;height:38px;border:1px solid #d2e1cb44;border-radius:8px;background:#101a1399;color:#e8f0e1;font-size:19px}.menu-content{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:110px 7% 80px}.menu-copy{width:min(510px,100%);margin-top:-12px}.eyebrow{font-size:9px;letter-spacing:3px;font-weight:700;color:var(--green);text-transform:uppercase}.menu-copy h1{font-family:Manrope,sans-serif;font-weight:800;font-size:clamp(52px,7vw,88px);line-height:.94;letter-spacing:-4px;margin:18px 0 20px;text-shadow:0 4px 25px #0007}.menu-copy h1 em{font-style:normal;color:var(--green)}.menu-copy p{color:#d0d8cc;font-size:15px;line-height:1.65;letter-spacing:.2px}.menu-buttons{width:min(380px,100%);margin-top:32px}.btn{border:1px solid transparent;border-radius:6px;padding:13px 17px;font-size:10px;letter-spacing:1.5px;font-weight:800;transition:transform .16s,background .16s,border .16s,color .16s;display:inline-flex;align-items:center;justify-content:space-between;gap:18px}.btn:hover{transform:translateY(-2px)}.btn.primary{color:#162116;background:linear-gradient(135deg,#c5dfa2,#90b873);box-shadow:0 7px 24px #91b97524}.btn.primary:hover{background:linear-gradient(135deg,#d6eab9,#a4ca83)}.btn.secondary{background:rgba(25,41,30,.82);border-color:#b7d0a33d;color:#e8eee3}.btn.secondary:hover,.btn.ghost:hover{background:#50684a55;border-color:#a7c88c88}.btn.ghost{background:rgba(16,27,20,.44);border-color:#d0dec522;color:#dce6d6;padding:11px 13px}.btn.wide{width:100%;margin-bottom:10px}.btn.small{font-size:9px;padding:11px 13px;white-space:nowrap}.menu-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:3px}.menu-hint{font-size:10px;color:#afbeaa;padding:6px 2px}.menu-bottom{position:absolute;left:5.5%;right:5.5%;bottom:25px;display:flex;justify-content:space-between;color:#9eae9a;font-size:8px;letter-spacing:2px}
+.modal-screen,.overlay-screen{position:absolute;z-index:40;inset:0;display:grid;place-items:center;padding:18px;background:rgba(5,11,7,.72);backdrop-filter:blur(9px);overflow:auto}.modal-card,.overlay-card{position:relative;width:min(510px,100%);max-height:min(92vh,900px);overflow:auto;padding:34px;background:linear-gradient(145deg,rgba(30,46,34,.98),rgba(19,31,23,.98));border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.modal-card h2,.overlay-card h2{font-family:Manrope,sans-serif;font-size:30px;letter-spacing:-1px;margin:8px 0 8px}.modal-desc{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 24px}.modal-close{position:absolute;right:17px;top:13px;border:0;background:transparent;color:#b8c6b3;font-size:27px;line-height:1}.field-label{display:block;font-size:9px;font-weight:800;letter-spacing:1.7px;color:#c4d2bd;margin:18px 0 8px}.optional{color:#81917d;font-weight:500;margin-left:5px}.text-input{width:100%;border:1px solid #60775c75;border-radius:5px;padding:12px;background:#101a13;color:#f0f4ea;outline:none;font-size:12px}.text-input:focus{border-color:#a7cc89;box-shadow:0 0 0 2px #a7cc8920}.seed-row{display:flex;gap:8px}.seed-row .text-input{flex:1;min-width:0}.mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}.mode-card{border:1px solid #82987b44;border-radius:7px;background:#18271d;text-align:left;padding:15px;color:#e8eee3;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:130px}.mode-card.selected{border-color:#b4d58d;background:#2d432e;box-shadow:inset 0 0 0 1px #b4d58d44}.mode-icon{font-size:22px;color:var(--green)}.mode-card b{font-size:10px;letter-spacing:1.3px}.mode-card small{font-size:10px;color:#adbaaa;line-height:1.45}
+.medium-card{width:min(540px,100%)}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #aec2a31b}.setting-row:last-child{border-bottom:0}.setting-name{font-size:12px;font-weight:600}.setting-note{font-size:10px;color:#94a391;margin-top:4px}.setting-control{display:flex;align-items:center;gap:8px;min-width:145px;justify-content:flex-end}.setting-control input[type=range]{width:112px;accent-color:#a9ce88}.setting-control select{max-width:150px}.setting-value{font-size:10px;color:var(--green);min-width:32px;text-align:right}.check-toggle{accent-color:#a9ce88;width:17px;height:17px}.controls-table{width:100%;border-collapse:collapse;margin:20px 0}.controls-table td{padding:9px 3px;border-bottom:1px solid #aec2a31b;font-size:11px;color:#c6d1c1}.controls-table td:first-child{width:48%;color:#eff3e9;font-weight:700;letter-spacing:.5px}.keycap{display:inline-block;padding:4px 7px;border:1px solid #9caf9260;border-radius:4px;background:#304232;color:#eaf0e5;margin:0 2px;font-size:9px;min-width:22px;text-align:center}
+.game-hud{position:absolute;z-index:20;inset:0;pointer-events:none;color:#f4f5eb;text-shadow:0 1px 4px #142017}.hud-top-left{position:absolute;top:19px;left:22px}.world-chip{display:flex;align-items:center;gap:8px;background:rgba(13,24,16,.63);border:1px solid #d3e3c52a;border-radius:5px;padding:9px 11px;font-size:10px;font-weight:800;letter-spacing:1.2px;backdrop-filter:blur(8px)}.world-chip i{font-style:normal;font-size:8px;color:#c1d8a6;border-left:1px solid #ffffff30;padding-left:8px}.status-dot,.save-dot{width:6px;height:6px;border-radius:50%;background:#a8d77c;box-shadow:0 0 9px #a8d77c}.world-subline{display:flex;gap:13px;margin:7px 0 0 3px;font-size:9px;color:#e0e8d8;letter-spacing:.7px}.hud-top-right{position:absolute;top:19px;right:20px;display:flex;gap:9px;align-items:center;pointer-events:auto}.save-indicator{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:5px;background:#122017a8;color:#d3e3cb;font-size:8px;letter-spacing:1.1px}.save-dot{background:#e3c78b;box-shadow:none}.save-indicator.saving .save-dot{background:#e3c78b;animation:pulse .7s infinite alternate}.save-indicator.saved .save-dot{background:#a8d77c}@keyframes pulse{to{opacity:.3}}.hud-icon{width:35px;height:35px;pointer-events:auto}.vitals{position:absolute;top:81px;left:22px;width:180px;display:flex;flex-direction:column;gap:7px}.vital-row{height:14px;display:flex;align-items:center;gap:7px;font-size:9px;color:white}.vital-symbol{width:12px;text-align:center;font-size:12px}.health-symbol{color:#eb9285}.hunger-symbol{color:#e9c879}.vital-track{height:6px;background:#111a13ad;border:1px solid #fff3;border-radius:5px;overflow:hidden;flex:1}.vital-track span{display:block;height:100%;width:100%;border-radius:5px;transition:width .2s}.health-fill{background:linear-gradient(90deg,#ba5e59,#f09a82)}.hunger-fill{background:linear-gradient(90deg,#bb8c4d,#edce7d)}
+.crosshair{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);opacity:.9}.crosshair span:first-child{position:absolute;left:9px;top:2px;width:2px;height:16px;background:#f4f4e8;box-shadow:0 0 3px #101}.crosshair span:last-child{position:absolute;top:9px;left:2px;width:16px;height:2px;background:#f4f4e8;box-shadow:0 0 3px #101}.target-label{position:absolute;top:calc(50% + 18px);left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:1px;background:#111b14b8;padding:5px 8px;border-radius:3px;color:#e7f0dd}.mine-progress{position:absolute;top:calc(50% + 38px);left:50%;transform:translateX(-50%);width:90px;height:4px;background:#17251b;border:1px solid #c5d7b04a}.mine-progress span{display:block;height:100%;width:0;background:#d4e7b6}.hotbar{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;background:rgba(12,21,15,.73);border:1px solid #e1e9d344;border-radius:8px;backdrop-filter:blur(9px);pointer-events:auto}.hotbar-slot{width:49px;height:49px;position:relative;border:1px solid #d6e0d333;border-radius:5px;background:rgba(45,60,47,.72);display:grid;place-items:center;color:#f0f4e9}.hotbar-slot.selected{border:2px solid #d4e7ae;background:#647d4b99;box-shadow:0 0 0 2px #cadfa433,0 0 18px #b9d9933d}.slot-number{position:absolute;top:3px;left:5px;font-size:8px;color:#c0ceb9}.slot-glyph{font-size:19px;filter:drop-shadow(0 2px 2px #0008)}.slot-count{position:absolute;right:5px;bottom:3px;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000}.hud-bottom-left,.hud-bottom-right{position:absolute;bottom:88px;font-size:8px;letter-spacing:1px;color:#f0f3e9}.hud-bottom-left{left:23px}.hud-bottom-right{right:23px}.hint-separator{margin:0 8px;color:#d8dda4}.look-prompt{position:absolute;top:60%;left:50%;transform:translateX(-50%);padding:12px 17px;border:1px solid #d6e5c13b;border-radius:6px;background:#132017cb;font-size:9px;font-weight:800;letter-spacing:1.4px;text-align:center;white-space:nowrap;pointer-events:none}.look-prompt small{display:block;font-size:8px;font-weight:400;letter-spacing:.3px;color:#b7c5ae;margin-top:5px}.touch-controls{position:absolute;left:18px;right:18px;bottom:105px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:auto}.touch-pad button,.touch-actions button{border:1px solid #e0ebd455;background:#17251cbb;color:#fff;border-radius:7px;min-width:42px;height:42px;font-size:13px}.touch-pad{display:flex;flex-direction:column;gap:4px;align-items:center}.touch-pad>div{display:flex;gap:4px}.touch-actions{display:flex;gap:5px}.touch-actions button{font-size:8px;letter-spacing:.5px;padding:0 8px}
+.overlay-screen{z-index:50}.overlay-card{width:min(520px,100%);background:linear-gradient(145deg,rgba(29,45,33,.98),rgba(15,25,19,.98))}.pause-card{width:min(370px,100%);text-align:center;padding:34px 38px}.pause-card h2{font-size:38px;letter-spacing:4px;margin:10px 0 5px}.pause-world{font-size:9px;color:#a8b89f;letter-spacing:2px;margin-bottom:24px}.pause-card .btn{margin-bottom:8px}.file-button{position:relative;overflow:hidden}.file-button input{position:absolute;inset:0;opacity:0;cursor:pointer}.inventory-card{width:min(780px,100%)}.inventory-layout{display:grid;grid-template-columns:1.5fr .8fr;gap:24px;margin-top:22px}.subheading{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d0dec6;margin-bottom:10px}.subheading span{font-size:8px;color:#81947e;font-weight:500;letter-spacing:.5px}.inventory-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.inv-slot{aspect-ratio:1/1;border:1px solid #83977b3b;border-radius:5px;background:#17251c;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:#eef2e9;min-width:0}.inv-slot:hover,.inv-slot.active{border-color:#b8d997;background:#31452e}.inv-slot .slot-glyph{font-size:22px}.inv-slot .slot-count{font-size:10px}.inv-slot .slot-caption{font-size:7px;color:#b3c2ad;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}.inventory-side{border-left:1px solid #c3d4b31c;padding-left:22px}.item-detail{min-height:89px;border:1px solid #a9c2952c;border-radius:5px;background:#17251c;padding:12px;color:#aebea8;font-size:11px;line-height:1.5}.item-detail b{color:#edf2e6}.detail-glyph{font-size:27px;display:block;margin-bottom:6px}.inventory-hotbar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:16px}.inventory-hotbar .inv-slot{aspect-ratio:1.15}.hotbar-heading{margin-top:18px}.inventory-footnote{margin-top:16px;color:#80917c;font-size:9px}.craft-card{width:min(490px,100%)}.recipe-list{display:flex;flex-direction:column;gap:8px;margin:22px 0 12px}.recipe{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid #a9c2952b;border-radius:6px;background:#17251c}.recipe.selected{border-color:#b4d58d;background:#2a3d2b}.recipe-glyph{font-size:25px;text-align:center}.recipe-name{font-size:11px;font-weight:800}.recipe-requirements{font-size:9px;color:#98a995;margin-top:4px}.recipe button{font-size:8px;padding:9px 11px}.recipe button:disabled{opacity:.35;cursor:not-allowed;transform:none}.craft-message{min-height:32px;padding:9px 2px;color:#b9c9b1;font-size:10px}.character-card{width:min(560px,100%)}.character-layout{display:grid;grid-template-columns:190px 1fr;gap:25px;align-items:center;margin:22px 0}.character-preview-wrap{height:230px;border:1px solid #b2cc9a2f;border-radius:8px;background:radial-gradient(ellipse at center,#405a3d,#1b2a20 72%);display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;overflow:hidden}.character-preview-wrap:before{content:'';position:absolute;bottom:42px;width:130px;height:17px;background:#0d160f99;border-radius:50%;filter:blur(5px)}.character-preview-wrap>span{position:absolute;bottom:13px;font-size:8px;letter-spacing:2px;color:#aabea0}.character-preview{position:relative;width:76px;height:135px;transform:scale(1.05);filter:drop-shadow(0 7px 5px #1118)}.avatar-head{position:absolute;width:48px;height:48px;left:14px;top:0;background:#d5a47d;border:3px solid #4d3b32;z-index:2}.avatar-head i{position:absolute;top:21px;width:4px;height:4px;background:#2b2a24}.avatar-head i:first-child{left:10px}.avatar-head i:last-child{right:10px}.avatar-hair{position:absolute;z-index:3;left:12px;top:-4px;width:52px;height:16px;background:#513b30;border:2px solid #352a24}.avatar-body{position:absolute;left:6px;top:48px;width:64px;height:48px;background:#668b62;border:3px solid #334c37}.avatar-leg{position:absolute;top:94px;width:27px;height:40px;background:#3f5863;border:3px solid #253c42}.avatar-leg.left{left:8px}.avatar-leg.right{right:8px}.character-fields .field-label{margin-top:13px}.swatches{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:24px;height:24px;border-radius:50%;border:2px solid #eef3e655;box-shadow:0 1px 4px #0007}.swatch.selected{outline:2px solid #d6e8b4;outline-offset:2px}.toast{position:absolute;z-index:90;left:50%;bottom:105px;transform:translateX(-50%);background:#15251adf;border:1px solid #bed1ae55;border-radius:5px;padding:11px 17px;font-size:10px;letter-spacing:.4px;box-shadow:var(--shadow);white-space:nowrap;pointer-events:none}.craft-message.good{color:#b8dd91}.craft-message.bad{color:#e5a095}
+@media(max-width:700px){.menu-topline{left:20px;right:20px;top:20px}.build-label{display:none}.menu-content{padding:100px 25px 65px}.menu-copy h1{font-size:57px}.menu-bottom{left:20px;right:20px;font-size:7px}.modal-card,.overlay-card{padding:27px 21px}.inventory-layout{grid-template-columns:1fr;gap:15px}.inventory-side{border-left:0;border-top:1px solid #c3d4b31c;padding:14px 0 0}.inventory-grid{grid-template-columns:repeat(6,1fr)}.character-layout{grid-template-columns:120px 1fr;gap:14px}.character-preview-wrap{height:205px;transform:scale(.95);transform-origin:left center}.hotbar{bottom:12px;gap:3px;padding:4px}.hotbar-slot{width:36px;height:40px}.slot-glyph{font-size:16px}.vitals{top:88px;width:150px}.hud-top-left{top:12px;left:12px}.hud-top-right{top:12px;right:12px}.world-chip{padding:7px;font-size:8px}.world-subline{font-size:8px}.hud-bottom-left{bottom:65px;left:12px}.hud-bottom-right{bottom:65px;right:12px}.touch-controls{bottom:72px}.look-prompt{top:58%;font-size:8px}.pause-card{padding:30px 24px}}
+@media(max-width:390px){.menu-row{grid-template-columns:1fr 1fr}.menu-row .btn:last-child{grid-column:span 2}.hotbar-slot{width:32px;height:37px}.inventory-grid{grid-template-columns:repeat(5,1fr)}.character-layout{grid-template-columns:1fr}.character-preview-wrap{width:100%;height:155px;transform:none}.character-preview{transform:scale(.8)}}
+</style>
+<style>
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}.character-preview.hair-long .avatar-hair:after{content:'';position:absolute;left:-2px;top:8px;width:52px;height:28px;background:inherit;border:2px solid #352a24}.character-preview.hair-spiky .avatar-hair{height:20px;clip-path:polygon(0 35%,15% 0,28% 35%,43% 0,57% 35%,75% 0,100% 35%,100% 100%,0 100%)}
+</style>
+
+  <!-- Three.js r128: classic global build, pinned for compatibility. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Woodlands 3D game world"></canvas>
+    <div id="bootScreen" class="boot-screen">
+      <div class="boot-mark">W</div>
+      <div class="boot-title">WOODLANDS</div>
+      <div class="boot-subtitle">A WILDERNESS SANDBOX</div>
+      <div class="boot-progress"><span></span></div>
+      <div id="bootStatus" class="boot-status">Preparing the wilderness…</div>
+    </div>
+
+    <div id="fatalError" class="fatal-error hidden">
+      <div class="fatal-card">
+        <div class="eyebrow">WOODLANDS COULD NOT START</div>
+        <h2>Something interrupted the world.</h2>
+        <p id="fatalMessage">The game engine could not initialize.</p>
+        <p class="muted">Check your connection and make sure WebGL is enabled in your browser.</p>
+        <button class="btn primary" onclick="location.reload()">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Main menu -->
+    <section id="mainMenu" class="screen hidden">
+      <div class="menu-shade"></div>
+      <div class="menu-topline">
+        <div class="brand-lockup"><span class="brand-icon">✦</span><span>WOODLANDS</span></div>
+        <div class="top-actions"><span class="build-label">EARLY ACCESS · SINGLE PLAYER</span><button class="icon-btn" id="fullscreenBtn" title="Toggle fullscreen">⛶</button></div>
+      </div>
+      <div class="menu-content">
+        <div class="menu-copy">
+          <div class="eyebrow">FIND YOUR OWN WAY</div>
+          <h1>THE WILD<br><em>IS YOURS.</em></h1>
+          <p>Gather. Create. Explore.<br>Build a place to call your own.</p>
+          <div class="menu-buttons">
+            <button id="continueBtn" class="btn primary wide">CONTINUE WORLD <span>↗</span></button>
+            <button id="newWorldBtn" class="btn secondary wide">CREATE NEW WORLD <span>＋</span></button>
+            <div class="menu-row">
+              <button id="characterBtn" class="btn ghost">CHARACTER</button>
+              <button id="controlsBtn" class="btn ghost">CONTROLS</button>
+              <button id="optionsBtn" class="btn ghost">OPTIONS</button>
+            </div>
+            <div id="continueHint" class="menu-hint">No saved world yet. Create one to begin.</div>
+          </div>
+        </div>
+        <div class="menu-bottom"><span>PROCEDURAL WORLDS · LOCAL SAVES</span><span id="menuVersion">WOODLANDS / 0.1.0</span></div>
+      </div>
+    </section>
+
+    <!-- New world modal -->
+    <section id="newWorldScreen" class="modal-screen hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="newWorldScreen">×</button>
+        <div class="eyebrow">A NEW BEGINNING</div>
+        <h2>Create a world</h2>
+        <p class="modal-desc">Every world is generated from its own seed. Choose how you want to explore.</p>
+        <label class="field-label" for="worldName">WORLD NAME</label>
+        <input id="worldName" class="text-input" maxlength="28" value="New Woodland" autocomplete="off">
+        <label class="field-label" for="worldSeed">WORLD SEED <span class="optional">OPTIONAL</span></label>
+        <div class="seed-row"><input id="worldSeed" class="text-input" maxlength="24" placeholder="Random seed"><button id="randomSeedBtn" class="btn small secondary">RANDOMIZE</button></div>
+        <label class="field-label">GAME MODE</label>
+        <div class="mode-picker">
+          <button class="mode-card selected" data-mode="survival"><span class="mode-icon">⌂</span><b>SURVIVAL</b><small>Gather resources, craft, and look after yourself.</small></button>
+          <button class="mode-card" data-mode="creative"><span class="mode-icon">✧</span><b>CREATIVE</b><small>Unlimited blocks, free flight, no survival needs.</small></button>
+        </div>
+        <button id="startWorldBtn" class="btn primary wide">GENERATE WORLD <span>→</span></button>
+      </div>
+    </section>
+
+    <!-- Generic menu panels -->
+    <section id="infoScreen" class="modal-screen hidden">
+      <div class="modal-card medium-card">
+        <button class="modal-close" data-close="infoScreen">×</button>
+        <div class="eyebrow" id="infoEyebrow">WOODLANDS</div>
+        <h2 id="infoTitle">Options</h2>
+        <div id="infoBody"></div>
+        <button id="infoBackBtn" class="btn secondary wide">BACK</button>
+      </div>
+    </section>
+
+    <!-- In-game HUD -->
+    <div id="gameHud" class="game-hud hidden">
+      <div class="hud-top-left">
+        <div class="world-chip"><span class="status-dot"></span><span id="hudWorldName">WOODLAND</span><i id="hudMode">SURVIVAL</i></div>
+        <div class="world-subline"><span id="hudCoordinates">X 0 · Z 0</span><span id="hudClock">08:00 · DAY 1</span></div>
+      </div>
+      <div class="hud-top-right">
+        <div id="saveIndicator" class="save-indicator"><span class="save-dot"></span><span>WORLD SAVED</span></div>
+        <button id="hudPauseBtn" class="hud-icon" title="Pause (Esc)">Ⅱ</button>
+      </div>
+      <div id="survivalVitals" class="vitals">
+        <div class="vital-row"><span class="vital-symbol health-symbol">♥</span><div class="vital-track"><span id="healthFill" class="health-fill"></span></div><span id="healthText">100</span></div>
+        <div class="vital-row"><span class="vital-symbol hunger-symbol">◆</span><div class="vital-track"><span id="hungerFill" class="hunger-fill"></span></div><span id="hungerText">100</span></div>
+      </div>
+      <div id="crosshair" class="crosshair"><span></span><span></span></div>
+      <div id="targetLabel" class="target-label"></div>
+      <div id="mineProgress" class="mine-progress hidden"><span></span></div>
+      <div id="hotbar" class="hotbar"></div>
+      <div class="hud-bottom-left"><span id="selectedItemName">EMPTY HANDS</span><span class="hint-separator">·</span><span>1–9 SELECT</span></div>
+      <div class="hud-bottom-right"><span id="fpsLabel">WEBGL</span><span class="hint-separator">·</span><span>ESC PAUSE</span></div>
+      <div id="lookPrompt" class="look-prompt">CLICK TO ENTER WORLD <small>Right-drag to look if mouse capture is unavailable</small></div>
+      <div id="touchControls" class="touch-controls hidden">
+        <div class="touch-pad">
+          <button data-move="forward">▲</button>
+          <div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+        </div>
+        <div class="touch-actions"><button data-action="break">BREAK</button><button data-action="place">PLACE</button><button data-action="jump">JUMP</button></div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <section id="pauseScreen" class="overlay-screen hidden">
+      <div class="overlay-card pause-card">
+        <div class="eyebrow">TAKE A BREATH</div><h2>PAUSED</h2>
+        <div class="pause-world" id="pauseWorldLabel">YOUR WOODLAND</div>
+        <button id="resumeBtn" class="btn primary wide">RESUME GAME</button>
+        <button id="pauseOptionsBtn" class="btn secondary wide">OPTIONS</button>
+        <button id="pauseControlsBtn" class="btn secondary wide">CONTROLS</button>
+        <button id="saveBtn" class="btn secondary wide">SAVE WORLD <span>↓</span></button>
+        <button id="backupExportBtn" class="btn ghost wide">EXPORT WORLD BACKUP</button>
+        <label class="btn ghost wide file-button">IMPORT WORLD BACKUP<input type="file" id="backupImportInput" accept="application/json,.json"></label>
+        <button id="mainMenuBtn" class="btn ghost wide">RETURN TO MAIN MENU</button>
+      </div>
+    </section>
+
+    <!-- Inventory -->
+    <section id="inventoryScreen" class="overlay-screen hidden">
+      <div class="overlay-card inventory-card">
+        <button class="modal-close" data-close="inventoryScreen">×</button>
+        <div class="eyebrow">YOUR PACK</div><h2>Inventory</h2>
+        <div class="inventory-layout">
+          <div><div class="subheading">BACKPACK <span>SELECT AN ITEM, THEN A SLOT</span></div><div id="inventoryGrid" class="inventory-grid"></div></div>
+          <div class="inventory-side"><div class="subheading">SELECTED ITEM</div><div id="itemDetail" class="item-detail">Choose an item to view its details.</div><div class="subheading hotbar-heading">HOTBAR <span>1–9</span></div><div id="inventoryHotbar" class="inventory-hotbar"></div><button id="inventoryCloseBtn" class="btn primary wide">DONE</button></div>
+        </div>
+        <div class="inventory-footnote">Click an item, then click a backpack or hotbar slot to move it.</div>
+      </div>
+    </section>
+
+    <!-- Crafting -->
+    <section id="craftScreen" class="overlay-screen hidden">
+      <div class="overlay-card craft-card">
+        <button class="modal-close" data-close="craftScreen">×</button>
+        <div class="eyebrow">MAKE SOMETHING USEFUL</div><h2>Crafting</h2>
+        <div id="recipeList" class="recipe-list"></div>
+        <div id="craftMessage" class="craft-message">Choose a recipe to see what it needs.</div>
+        <button id="craftCloseBtn" class="btn primary wide">DONE</button>
+      </div>
+    </section>
+
+    <!-- Character customization -->
+    <section id="characterScreen" class="modal-screen hidden">
+      <div class="modal-card character-card">
+        <button class="modal-close" data-close="characterScreen">×</button>
+        <div class="eyebrow">MAKE IT YOURS</div><h2>Character</h2>
+        <div class="character-layout">
+          <div class="character-preview-wrap"><div id="characterPreview" class="character-preview"><div class="avatar-hair"></div><div class="avatar-head"><i></i><i></i></div><div class="avatar-body"></div><div class="avatar-leg left"></div><div class="avatar-leg right"></div></div><span>TRAIL EXPLORER</span></div>
+          <div class="character-fields">
+            <label class="field-label">SKIN TONE</label><div class="swatches" id="skinSwatches"></div>
+            <label class="field-label">HAIR COLOR</label><div class="swatches" id="hairSwatches"></div>
+            <label class="field-label">HAIR STYLE</label><select id="hairStyle" class="text-input"><option value="short">Short</option><option value="long">Long</option><option value="spiky">Tousled</option></select>
+            <label class="field-label">OUTFIT</label><div class="swatches" id="outfitSwatches"></div>
+          </div>
+        </div>
+        <button id="characterSaveBtn" class="btn primary wide">SAVE APPEARANCE</button>
+      </div>
+    </section>
+
+    <!-- Small toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script>
+(() => {
+'use strict';
+
+// ================================================================
+// WOODLANDS 0.1.0 — browser-side voxel sandbox
+// Engine: Three.js r128. Storage: IndexedDB with localStorage fallback.
+// ================================================================
+
+const $ = id => document.getElementById(id);
+const CHUNK = 16;
+const SEA_LEVEL = 7;
+const MAX_STACK = 64;
+const DB_NAME = 'woodlands-local-worlds';
+const DB_VERSION = 1;
+
+const BLOCKS = {
+  grass:      {name:'Meadow Block', glyph:'▦', color:0x71a65b, solid:true, place:true, mine:.35, drop:'dirt'},
+  dirt:       {name:'Earth', glyph:'▧', color:0x806044, solid:true, place:true, mine:.32, drop:'dirt'},
+  stone:      {name:'Stone', glyph:'◆', color:0x879196, solid:true, place:true, mine:1.15, drop:'stone'},
+  sand:       {name:'Sand', glyph:'▤', color:0xd1bd83, solid:true, place:true, mine:.3, drop:'sand'},
+  log:        {name:'Forest Log', glyph:'▥', color:0x95663b, solid:true, place:true, mine:.75, drop:'wood'},
+  leaves:     {name:'Leaves', glyph:'✿', color:0x568a49, solid:true, place:true, mine:.2, drop:'leaves'},
+  berrybush:  {name:'Berry Bush', glyph:'❋', color:0x4f874b, solid:true, place:true, mine:.25, drop:'berries'},
+  planks:     {name:'Wood Planks', glyph:'▤', color:0xb17b49, solid:true, place:true, mine:.55, drop:'planks'},
+  campfire:   {name:'Campfire', glyph:'♨', color:0xd78c4d, solid:true, place:true, mine:.25, drop:'campfire'},
+  wood:       {name:'Wood', glyph:'▥', color:0x95663b, solid:false, place:false},
+  sticks:     {name:'Sticks', glyph:'╱', color:0xc69a62, solid:false, place:false},
+  berries:    {name:'Wild Berries', glyph:'●', color:0xc85f64, solid:false, place:false, food:22},
+  wooden_pick:{name:'Woodland Pick', glyph:'⚒', color:0xb98c59, solid:false, place:false, tool:1.4},
+  stone_pick: {name:'Stone Pick', glyph:'⚒', color:0x9da9a8, solid:false, place:false, tool:2.1}
+};
+const PLACEABLE = ['grass','dirt','stone','sand','log','leaves','berrybush','planks','campfire'];
+const CREATIVE_BLOCKS = PLACEABLE.slice();
+const RECIPES = [
+  {id:'planks', name:'Wood Planks', glyph:'▤', needs:{wood:1}, makes:{id:'planks',count:4}, desc:'Turn a forest log into four building planks.'},
+  {id:'sticks', name:'Sticks', glyph:'╱', needs:{planks:2}, makes:{id:'sticks',count:4}, desc:'A useful starting material for simple tools.'},
+  {id:'wooden_pick', name:'Woodland Pick', glyph:'⚒', needs:{planks:3,sticks:2}, makes:{id:'wooden_pick',count:1}, desc:'A simple pick that makes stone easier to mine.'},
+  {id:'stone_pick', name:'Stone Pick', glyph:'⚒', needs:{stone:3,sticks:2}, makes:{id:'stone_pick',count:1}, desc:'A sturdy tool for working with stone.'},
+  {id:'campfire', name:'Campfire', glyph:'♨', needs:{wood:3,stone:2}, makes:{id:'campfire',count:1}, desc:'A small placeable campfire for your campsite.'}
+];
+
+const state = {
+  renderer:null, scene:null, camera:null, worldGroup:null, chunkMap:new Map(), chunkQueue:[], queuedKeys:new Set(),
+  sun:null, ambient:null, playerModel:null, selectionBox:null, raycaster:null,
+  db:null, dbReady:false, dbFailed:false, savedExists:false, world:null, active:false, paused:true,
+  overlay:null, menuScreen:'main', infoReturn:null,
+  seedInt:721942, worldSeed:'721942', mods:new Map(),
+  player:{x:0.5,y:18,z:0.5,vx:0,vy:0,vz:0,yaw:0,pitch:0,health:100,hunger:100,onGround:false},
+  inventory:Array.from({length:36},()=>null), selected:0, inventoryPick:null,
+  keys:Object.create(null), pointerLocked:false, pointerLockPending:false, pointerLockDenied:false, lookEngaged:false, lastMouseX:null, lastMouseY:null,
+  touchLook:null, mining:null, target:null, targetBlock:null,
+  worldSeconds:8*60*60, day:1, saveElapsed:0, needsSave:false, toastTimer:0, toastMessage:'',
+  lastFrame:0, fpsFrames:0, fpsTime:0, settings:{sensitivity:0.0035,fov:75,renderDistance:2,showFPS:false,soundVolume:0.25},
+  character:{skin:'#c58f6c',hair:'#49352d',hairStyle:'short',outfit:'#668a62'},
+  cameraMode:'first', footstepClock:0, hungerClock:0, healthClock:0, menuCamera:true, lastChunkCenter:null,
+  modeChoice:'survival', activeRecipe:null, audio:null, touchMove:Object.create(null), touchActions:Object.create(null)
+};
+
+// ---------- Utility and persistent settings ----------
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function chunkCoord(v){return Math.floor(v/CHUNK);}
+function posKey(x,y,z){return x+'|'+y+'|'+z;}
+function parseKey(k){return k.split('|').map(Number);}
+function chunkKey(cx,cz){return cx+','+cz;}
+function seedFromText(text){
+  let h=2166136261;
+  const s=String(text||'woodlands');
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0)||1;
+}
+function hash2(x,z,salt=0){
+  let n=(Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(state.seedInt|0,1442695041)+salt)|0;
+  n=Math.imul(n^(n>>>13),1274126177);
+  return ((n^(n>>>16))>>>0)/4294967295;
+}
+function smooth(t){return t*t*(3-2*t);}
+function noise2(x,z,scale,salt=0){
+  const px=x/scale,pz=z/scale,ix=Math.floor(px),iz=Math.floor(pz),fx=smooth(px-ix),fz=smooth(pz-iz);
+  const a=hash2(ix,iz,salt),b=hash2(ix+1,iz,salt),c=hash2(ix,iz+1,salt),d=hash2(ix+1,iz+1,salt);
+  return (a+(b-a)*fx)*(1-fz)+(c+(d-c)*fx)*fz;
+}
+function biomeAt(x,z){
+  const dry=noise2(x+180,z-90,62,41);
+  const forest=noise2(x-240,z+160,30,73);
+  return {dry:dry>.72,forest};
+}
+function terrainHeight(x,z){
+  const broad=noise2(x,z,54,10);
+  const hills=noise2(x,z,22,20);
+  const detail=noise2(x,z,8,30);
+  const ridge= Math.max(0,noise2(x+330,z-210,92,55)-.69)*34;
+  const river=Math.abs(noise2(x-120,z+75,38,88)-.5)<.038?3.5:0;
+  return clamp(4+Math.floor(broad*6+hills*5+detail*2+ridge-river),3,34);
+}
+function terrainBlockAt(x,y,z){
+  if(y<0)return null;
+  const h=terrainHeight(x,z);
+  if(y>h)return null;
+  const biome=biomeAt(x,z);
+  if(y===h)return (biome.dry||h<=SEA_LEVEL)?'sand':(h>24?'stone':'grass');
+  if(y>=h-2)return 'dirt';
+  return 'stone';
+}
+function treeBlockAt(x,y,z){
+  if(y<=terrainHeight(x,z))return null;
+  for(let tx=x-2;tx<=x+2;tx++)for(let tz=z-2;tz<=z+2;tz++){
+    const biome=biomeAt(tx,tz),threshold=biome.forest>.58?.977:.994;
+    if(hash2(tx,tz,913)<threshold)continue;
+    const ground=terrainHeight(tx,tz);
+    if(ground<=SEA_LEVEL+1||ground>21||biome.dry)continue;
+    if(Math.abs(tx)<5&&Math.abs(tz)<5)continue;
+    if(x===tx&&z===tz&&y>=ground+1&&y<=ground+4)return 'log';
+    const dy=y-(ground+3.5),dx=x-tx,dz=z-tz;
+    if(Math.abs(dx)<=2&&Math.abs(dz)<=2&&dy>=-1.5&&dy<=2.5&&Math.abs(dx)+Math.abs(dz)+(dy>1?1:0)<=4)return 'leaves';
+  }
+  return null;
+}
+function baseBlockAt(x,y,z){
+  const terrain=terrainBlockAt(x,y,z);
+  if(terrain)return terrain;
+  return treeBlockAt(x,y,z);
+}
+function getBlock(x,y,z){
+  const k=posKey(x,y,z);
+  if(state.mods.has(k))return state.mods.get(k);
+  const c=state.chunkMap.get(chunkKey(chunkCoord(x),chunkCoord(z)));
+  if(c&&c.data.has(k))return c.data.get(k);
+  return baseBlockAt(x,y,z);
+}
+function getSetting(name,fallback){return state.settings[name]===undefined?fallback:state.settings[name];}
+function saveSettings(){try{localStorage.setItem('woodlands_settings',JSON.stringify(state.settings));}catch(e){}}
+function loadSettings(){
+  try{const v=JSON.parse(localStorage.getItem('woodlands_settings')||'{}');Object.assign(state.settings,v);}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('woodlands_character')||'null');if(c)Object.assign(state.character,c);}catch(e){}
+}
+function saveCharacter(){try{localStorage.setItem('woodlands_character',JSON.stringify(state.character));}catch(e){}}
+function showToast(text,duration=2300){state.toastMessage=text;state.toastTimer=duration/1000;const el=$('toast');el.textContent=text;el.classList.remove('hidden');}
+function setSaveStatus(kind,text){const el=$('saveIndicator');if(!el)return;el.className='save-indicator '+kind;el.lastElementChild.textContent=text;}
+function displayName(id){return BLOCKS[id]?.name||id||'Empty';}
+function playSound(freq=240,duration=.055){
+  if(getSetting('soundVolume',.25)<=0)return;
+  try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;state.audio=state.audio||new Ctx();if(state.audio.state==='suspended')state.audio.resume();const osc=state.audio.createOscillator(),gain=state.audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(freq,state.audio.currentTime);gain.gain.setValueAtTime(.0001,state.audio.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,getSetting('soundVolume',.25)*.045),state.audio.currentTime+.008);gain.gain.exponentialRampToValueAtTime(.0001,state.audio.currentTime+duration);osc.connect(gain);gain.connect(state.audio.destination);osc.start();osc.stop(state.audio.currentTime+duration+.01);}catch(e){}
+}
+function glyph(id){return BLOCKS[id]?.glyph||'·';}
+function totalItem(id){return state.inventory.reduce((n,s)=>n+(s&&s.id===id?s.count:0),0);}
+function isCreative(){return !!state.world&&state.world.mode==='creative';}
+
+// ---------- IndexedDB ----------
+function openDatabase(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable'));return;}
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('saves'))db.createObjectStore('saves');};
+    req.onsuccess=()=>{state.db=req.result;state.dbReady=true;resolve(state.db);};
+    req.onerror=()=>reject(req.error||new Error('Could not open local save storage'));
+  });
+}
+function dbRead(){
+  return new Promise((resolve,reject)=>{if(!state.db){reject(new Error('No database'));return;}const tx=state.db.transaction('saves','readonly');const r=tx.objectStore('saves').get('active');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});
+}
+function dbWrite(data){
+  return new Promise((resolve,reject)=>{if(!state.db){reject(new Error('No database'));return;}const tx=state.db.transaction('saves','readwrite');tx.objectStore('saves').put(data,'active');tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Save transaction failed'));tx.onabort=()=>reject(tx.error||new Error('Save was interrupted'));});
+}
+function fallbackRead(){
+  try{
+    const a=JSON.parse(localStorage.getItem('woodlands_world_fallback')||'null');
+    const b=JSON.parse(localStorage.getItem('woodlands_emergency_save')||'null');
+    if(!a)return b;if(!b)return a;
+    return Date.parse(b.savedAt||0)>Date.parse(a.savedAt||0)?b:a;
+  }catch(e){return null;}
+}
+function fallbackWrite(data){localStorage.setItem('woodlands_world_fallback',JSON.stringify(data));}
+async function readSavedWorld(){
+  const fallback=fallbackRead();
+  try{if(!state.dbReady)await openDatabase();const data=await dbRead();if(!data)return fallback;if(!fallback)return data;return Date.parse(fallback.savedAt||0)>Date.parse(data.savedAt||0)?fallback:data;}
+  catch(e){state.dbFailed=true;return fallback;}
+}
+function currentSaveObject(){
+  return {
+    app:'WOODLANDS',version:1,savedAt:new Date().toISOString(),
+    world:{name:state.world.name,mode:state.world.mode,seed:state.world.seed,seedInt:state.seedInt,day:state.day,worldSeconds:state.worldSeconds},
+    player:{x:state.player.x,y:state.player.y,z:state.player.z,yaw:state.player.yaw,pitch:state.player.pitch,health:state.player.health,hunger:state.player.hunger},
+    inventory:state.inventory,selected:state.selected,mods:Array.from(state.mods.entries()),
+    character:state.character,settings:state.settings,cameraMode:state.cameraMode
+  };
+}
+async function saveWorld(showMessage=false){
+  if(!state.world)return false;
+  setSaveStatus('saving','SAVING…');
+  const data=currentSaveObject();
+  let ok=false;
+  try{
+    if(!state.dbReady)await openDatabase();
+    await dbWrite(data);ok=true;
+    try{localStorage.setItem('woodlands_world_fallback',JSON.stringify(data));}catch(e){}
+  }catch(e){
+    try{fallbackWrite(data);ok=true;}catch(storageError){console.warn('Woodlands save failed',storageError);}
+  }
+  if(ok){state.savedExists=true;state.needsSave=false;setSaveStatus('saved','WORLD SAVED');if(showMessage)showToast('World saved on this device.');}
+  else{setSaveStatus('','SAVE FAILED');if(showMessage)showToast('Could not save. Browser storage may be full.');}
+  return ok;
+}
+function queueEmergencySave(){
+  if(!state.world)return;
+  try{localStorage.setItem('woodlands_emergency_save',JSON.stringify(currentSaveObject()));}catch(e){}
+}
+async function loadSavedData(data){
+  if(!data||data.app!=='WOODLANDS'||!data.world)throw new Error('This is not a valid Woodlands world backup.');
+  state.world={name:String(data.world.name||'Woodland'),mode:data.world.mode==='creative'?'creative':'survival',seed:String(data.world.seed||'721942')};
+  state.seedInt=Number(data.world.seedInt)||seedFromText(state.world.seed);state.worldSeed=state.world.seed;
+  state.day=Math.max(1,Number(data.world.day)||1);state.worldSeconds=Number(data.world.worldSeconds)||28800;
+  state.player={...state.player,...(data.player||{})};
+  state.player.health=clamp(Number(state.player.health??100),0,100);state.player.hunger=clamp(Number(state.player.hunger??100),0,100);
+  state.inventory=Array.from({length:36},(_,i)=>{
+    const s=data.inventory&&data.inventory[i];return s&&BLOCKS[s.id]?{id:s.id,count:clamp(Math.floor(s.count||1),1,isCreativeData(data)?999:MAX_STACK)}:null;
+  });
+  state.selected=clamp(Number(data.selected)||0,0,8);
+  state.mods=new Map(Array.isArray(data.mods)?data.mods.filter(x=>Array.isArray(x)&&x.length===2):[]);
+  if(data.character)Object.assign(state.character,data.character);
+  if(data.settings)Object.assign(state.settings,data.settings);
+  state.cameraMode=data.cameraMode==='third'?'third':'first';
+  state.player.vx=state.player.vy=state.player.vz=0;state.player.onGround=false;
+  await activateWorld();
+}
+function isCreativeData(data){return data&&data.world&&data.world.mode==='creative';}
+
+// ---------- Three.js setup ----------
+function initEngine(){
+  if(!window.THREE)throw new Error('Three.js could not load. Check the connection to the CDN and reload.');
+  const canvas=$('gameCanvas');
+  state.scene=new THREE.Scene();
+  state.scene.background=new THREE.Color(0x9fc6cf);
+  state.scene.fog=new THREE.Fog(0x9fc6cf,28,92);
+  state.camera=new THREE.PerspectiveCamera(getSetting('fov',75),window.innerWidth/window.innerHeight,.1,180);
+  state.renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
+  state.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  state.renderer.setSize(window.innerWidth,window.innerHeight,false);
+  state.renderer.outputEncoding=THREE.sRGBEncoding;
+  state.renderer.shadowMap.enabled=true;
+  state.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  state.ambient=new THREE.HemisphereLight(0xdce9d1,0x526044,1.05);state.scene.add(state.ambient);
+  state.sun=new THREE.DirectionalLight(0xffe4b6,1.15);state.sun.position.set(-35,55,25);state.sun.castShadow=true;
+  state.sun.shadow.mapSize.set(1024,1024);state.sun.shadow.camera.left=-34;state.sun.shadow.camera.right=34;state.sun.shadow.camera.top=34;state.sun.shadow.camera.bottom=-34;state.sun.shadow.camera.far=110;
+  state.scene.add(state.sun);
+  state.worldGroup=new THREE.Group();state.scene.add(state.worldGroup);
+  state.raycaster=new THREE.Raycaster();state.raycaster.far=6.2;
+  const outline=new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006,1.006,1.006));
+  state.selectionBox=new THREE.LineSegments(outline,new THREE.LineBasicMaterial({color:0xf0f6d7,transparent:true,opacity:.95}));
+  state.selectionBox.visible=false;state.scene.add(state.selectionBox);
+  createPlayerModel();
+  window.addEventListener('resize',onResize);
+  window.addEventListener('contextmenu',e=>{if(state.active)e.preventDefault();});
+  // Pointer lock keeps the cursor centered so mouse-look can rotate forever.
+  // Browsers require a user gesture, so the first left-click in the world
+  // requests capture. If the Apps Script iframe blocks it, hover-look remains.
+  $('gameCanvas').addEventListener('mousedown',onCanvasMouseDown);
+  $('gameCanvas').addEventListener('click',onCanvasClick);
+  window.addEventListener('mouseup',onWindowMouseUp);
+  window.addEventListener('mousemove',onMouseMove);
+  document.addEventListener('pointerlockchange',onPointerLockChange);
+  document.addEventListener('pointerlockerror',onPointerLockError);
+  $('gameCanvas').addEventListener('contextmenu',e=>e.preventDefault());
+  $('gameCanvas').addEventListener('touchstart',onTouchStart,{passive:false});
+  $('gameCanvas').addEventListener('touchmove',onTouchMove,{passive:false});
+  $('gameCanvas').addEventListener('touchend',onTouchEnd,{passive:false});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.active&&!state.paused)pauseGame(true);});
+  window.addEventListener('pagehide',queueEmergencySave);
+  window.addEventListener('beforeunload',queueEmergencySave);
+  initInputs();
+  generateMenuBackdrop();
+  requestAnimationFrame(frame);
+}
+function onResize(){
+  if(!state.renderer)return;
+  const w=window.innerWidth,h=window.innerHeight;
+  state.camera.aspect=w/h;state.camera.updateProjectionMatrix();state.renderer.setSize(w,h,false);
+}
+
+// ---------- Chunk mesh generation ----------
+const FACE_DEFS=[
+  {n:[0,1,0],c:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],shade:1.08},
+  {n:[0,-1,0],c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],shade:.57},
+  {n:[1,0,0],c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],shade:.83},
+  {n:[-1,0,0],c:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],shade:.78},
+  {n:[0,0,1],c:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],shade:.91},
+  {n:[0,0,-1],c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],shade:.74}
+];
+function blockBaseColor(id,face){
+  const col=BLOCKS[id]?.color||0x777777;
+  if(id==='grass'&&face===0)return 0x79b65d;
+  if(id==='grass'&&face!==1)return 0x856545;
+  if(id==='log'&&(face===0||face===1))return 0xc0925d;
+  if(id==='leaves')return face===0?0x679b52:0x4f8043;
+  if(id==='berrybush')return face===0?0x65994f:0x477544;
+  return col;
+}
+function colorJitter(hex,amount){
+  const c=new THREE.Color(hex);const k=(Math.random()-.5)*amount;c.offsetHSL(0,0,k);return c;
+}
+function addFaceArrays(pos,norm,col,x,y,z,id,faceDef,blockNoise){
+  const base=blockBaseColor(id,FACE_DEFS.indexOf(faceDef));
+  const c=new THREE.Color(base);
+  const jitter=(hash2(x*7+y*3,z*5+y*11,FACE_DEFS.indexOf(faceDef)+29)-.5)*blockNoise;
+  c.offsetHSL(0,0,jitter).multiplyScalar(faceDef.shade);
+  const p=faceDef.c.map(v=>[x+v[0],y+v[1],z+v[2]]);
+  const order=[0,1,2,0,2,3];
+  for(const i of order){pos.push(p[i][0],p[i][1],p[i][2]);norm.push(...faceDef.n);col.push(c.r,c.g,c.b);}
+}
+function makeChunkData(cx,cz){
+  const startX=cx*CHUNK,startZ=cz*CHUNK,data=new Map();
+  const put=(x,y,z,id)=>{if(x>=startX-2&&x<=startX+CHUNK+1&&z>=startZ-2&&z<=startZ+CHUNK+1)data.set(posKey(x,y,z),id);};
+  // Terrain and shallow subsurface, including a 2-block border for clean seams.
+  for(let x=startX-2;x<=startX+CHUNK+1;x++)for(let z=startZ-2;z<=startZ+CHUNK+1;z++){
+    const h=terrainHeight(x,z),biome=biomeAt(x,z);
+    for(let y=0;y<=h;y++){
+      let id;if(y===h)id=(biome.dry||h<=SEA_LEVEL)?'sand':(h>24?'stone':'grass');else if(y>=h-2)id='dirt';else id='stone';
+      put(x,y,z,id);
+    }
+  }
+  // Deterministic, low-density blocky trees. Border trees are generated too.
+  for(let x=startX-2;x<=startX+CHUNK+1;x++)for(let z=startZ-2;z<=startZ+CHUNK+1;z++){
+    const biome=biomeAt(x,z),threshold=biome.forest>.58?.977:.994;
+    if(hash2(x,z,913)<threshold)continue;
+    const h=terrainHeight(x,z);
+    if(h<=SEA_LEVEL+1||h>21||biome.dry||(Math.abs(x)<5&&Math.abs(z)<5))continue;
+    for(let y=h+1;y<=h+4;y++)put(x,y,z,'log');
+    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=5;dy++){
+      if(Math.abs(dx)+Math.abs(dz)+(dy>4?1:0)>4)continue;
+      if(dx===0&&dz===0&&dy<=4)continue;
+      put(x+dx,h+dy,z+dz,'leaves');
+    }
+  }
+  // Bushes appear in clear, green areas.
+  for(let x=startX-1;x<=startX+CHUNK;x++)for(let z=startZ-1;z<=startZ+CHUNK;z++){
+    const h=terrainHeight(x,z),b=biomeAt(x,z);
+    if(h>SEA_LEVEL+1&&!b.dry&&hash2(x,z,181)<.009&&!data.has(posKey(x,h+1,z)))put(x,h+1,z,'berrybush');
+  }
+  // Persisted player edits override generated terrain.
+  for(const [k,v] of state.mods){const [x,y,z]=parseKey(k);if(x>=startX-2&&x<=startX+CHUNK+1&&z>=startZ-2&&z<=startZ+CHUNK+1){if(v===null)data.delete(k);else data.set(k,v);}}
+  return data;
+}
+function buildChunk(cx,cz){
+  const key=chunkKey(cx,cz);if(state.chunkMap.has(key))return state.chunkMap.get(key);
+  const data=makeChunkData(cx,cz),pos=[],norm=[],col=[];
+  const startX=cx*CHUNK,startZ=cz*CHUNK;
+  const faceLookup=[];
+  for(const [k,id] of data){
+    const [x,y,z]=parseKey(k);
+    if(x<startX||x>=startX+CHUNK||z<startZ||z>=startZ+CHUNK)continue;
+    for(let fi=0;fi<FACE_DEFS.length;fi++){
+      const f=FACE_DEFS[fi],n=f.n;
+      if(data.has(posKey(x+n[0],y+n[1],z+n[2])))continue;
+      addFaceArrays(pos,norm,col,x,y,z,id,f,.085);
+      const meta={x,y,z,normal:{x:n[0],y:n[1],z:n[2]},id};
+      faceLookup.push(meta,meta);
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  geometry.computeBoundingSphere();
+  const material=new THREE.MeshLambertMaterial({vertexColors:true});
+  const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.faceLookup=faceLookup;mesh.userData.chunkKey=key;
+  const group=new THREE.Group();group.add(mesh);
+  // Water is a translucent sheet at the sea line; land above it naturally occludes it.
+  const waterGeo=new THREE.PlaneGeometry(CHUNK,CHUNK,1,1);waterGeo.rotateX(-Math.PI/2);
+  const waterMat=new THREE.MeshLambertMaterial({color:0x4d9db4,transparent:true,opacity:.66,side:THREE.DoubleSide,depthWrite:false});
+  const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(startX+CHUNK/2,SEA_LEVEL+.82,startZ+CHUNK/2);water.receiveShadow=false;group.add(water);
+  state.worldGroup.add(group);
+  const chunk={cx,cz,key,data,group,mesh,faceLookup,water};state.chunkMap.set(key,chunk);return chunk;
+}
+function disposeChunk(chunk){
+  state.worldGroup.remove(chunk.group);
+  chunk.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});
+  state.chunkMap.delete(chunk.key);
+}
+function queueChunksAround(x,z,radius){
+  const pcx=chunkCoord(x),pcz=chunkCoord(z),wanted=[];
+  state.lastChunkCenter=chunkKey(pcx,pcz);
+  for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){
+    const cx=pcx+dx,cz=pcz+dz,k=chunkKey(cx,cz);wanted.push({cx,cz,d:dx*dx+dz*dz});
+    if(!state.chunkMap.has(k)&&!state.queuedKeys.has(k)){state.queuedKeys.add(k);state.chunkQueue.push({cx,cz,d:dx*dx+dz*dz});}
+  }
+  state.chunkQueue.sort((a,b)=>a.d-b.d);
+  const keep=new Set();
+  for(let dx=-(radius+1);dx<=radius+1;dx++)for(let dz=-(radius+1);dz<=radius+1;dz++)keep.add(chunkKey(pcx+dx,pcz+dz));
+  for(const [k,c] of Array.from(state.chunkMap.entries()))if(!keep.has(k))disposeChunk(c);
+}
+function processChunkQueue(){
+  if(!state.chunkQueue.length)return;
+  const item=state.chunkQueue.shift(),key=chunkKey(item.cx,item.cz);state.queuedKeys.delete(key);
+  if(!state.chunkMap.has(key))buildChunk(item.cx,item.cz);
+}
+function generateMenuBackdrop(){
+  state.seedInt=seedFromText('Woodlands • Mosslight Valley');state.worldSeed='Mosslight Valley';
+  state.worldGroup.clear();state.chunkMap.clear();state.chunkQueue=[];state.queuedKeys.clear();state.mods=new Map();
+  for(let cx=-1;cx<=1;cx++)for(let cz=-1;cz<=1;cz++)buildChunk(cx,cz);
+  state.menuCamera=true;state.camera.position.set(22,19,31);state.camera.lookAt(7,7,5);
+}
+function rebuildChunkAt(x,z){
+  const cx=chunkCoord(x),cz=chunkCoord(z),rx=((x%CHUNK)+CHUNK)%CHUNK,rz=((z%CHUNK)+CHUNK)%CHUNK;
+  const xs=[0],zs=[0];if(rx<3)xs.push(-1);else if(rx>CHUNK-4)xs.push(1);if(rz<3)zs.push(-1);else if(rz>CHUNK-4)zs.push(1);
+  const affected=[];for(const dx of xs)for(const dz of zs){const c=state.chunkMap.get(chunkKey(cx+dx,cz+dz));if(c)affected.push([c.cx,c.cz]);}
+  affected.forEach(([a,b])=>{const c=state.chunkMap.get(chunkKey(a,b));if(c)disposeChunk(c);});
+  affected.forEach(([a,b])=>buildChunk(a,b));
+}
+
+// ---------- Character model and camera ----------
+function mat(hex){return new THREE.MeshLambertMaterial({color:hex});}
+function addAvatarPart(group,w,h,d,x,y,z,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;group.add(m);return m;}
+function createPlayerModel(){
+  const g=new THREE.Group();const c=state.character;
+  addAvatarPart(g,.48,.52,.34,0,1.42,0,c.skin);
+  addAvatarPart(g,.5,.12,.36,0,1.68,0,c.hair);
+  if(c.hairStyle==='long'){addAvatarPart(g,.12,.38,.32,-.22,1.45,-.015,c.hair);addAvatarPart(g,.12,.38,.32,.22,1.45,-.015,c.hair);}
+  if(c.hairStyle==='spiky'){addAvatarPart(g,.13,.16,.14,-.12,1.79,0,c.hair);addAvatarPart(g,.13,.16,.14,.12,1.79,0,c.hair);}
+  addAvatarPart(g,.12,.08,.025,-.12,1.45,.18,0x292b25);addAvatarPart(g,.12,.08,.025,.12,1.45,.18,0x292b25);
+  addAvatarPart(g,.56,.62,.32,0,.88,0,c.outfit);
+  addAvatarPart(g,.19,.58,.2,-.17,.29,0,0x485b50);addAvatarPart(g,.19,.58,.2,.17,.29,0,0x485b50);
+  addAvatarPart(g,.16,.58,.18,-.38,.89,0,c.outfit);addAvatarPart(g,.16,.58,.18,.38,.89,0,c.outfit);
+  g.visible=false;state.scene.add(g);state.playerModel=g;
+}
+function updateAvatarColors(){
+  if(state.playerModel)state.scene.remove(state.playerModel);
+  createPlayerModel();
+  const c=state.character;
+  const preview=$('characterPreview');
+  if(preview){preview.querySelector('.avatar-head').style.background=c.skin;preview.querySelector('.avatar-hair').style.background=c.hair;preview.querySelector('.avatar-body').style.background=c.outfit;}
+}
+function applyCamera(){
+  const p=state.player;
+  if(!state.active&&state.menuCamera)return;
+  if(state.cameraMode==='third'){
+    // Third-person orbit follows both the heading and vertical look angle.
+    const dist=5.2,cp=Math.cos(p.pitch);
+    const forwardX=-Math.sin(p.yaw)*cp;
+    const forwardY=Math.sin(p.pitch);
+    const forwardZ=-Math.cos(p.yaw)*cp;
+    const targetY=p.y+1.25;
+    state.camera.position.set(p.x-forwardX*dist,targetY-forwardY*dist,p.z-forwardZ*dist);
+    state.camera.lookAt(p.x+forwardX*1.4,targetY+forwardY*1.4,p.z+forwardZ*1.4);
+    if(state.playerModel){state.playerModel.visible=true;state.playerModel.position.set(p.x,p.y,p.z);state.playerModel.rotation.y=p.yaw;}
+  }else{
+    state.camera.position.set(p.x,p.y+1.57,p.z);
+    state.camera.rotation.order='YXZ';state.camera.rotation.y=p.yaw;state.camera.rotation.x=p.pitch;state.camera.rotation.z=0;
+    if(state.playerModel)state.playerModel.visible=false;
+  }
+}
+function setCameraMode(mode){state.cameraMode=mode;applyCamera();showToast(mode==='third'?'Third-person view':'First-person view');markDirty();}
+
+// ---------- World creation and game entry ----------
+async function createNewWorld(name,mode,seedText){
+  if(state.savedExists&&!confirm('Creating a new world replaces the current saved world on this browser. Export a backup first if you want to keep it. Continue?'))return;
+  const seed=String(seedText||Math.floor(Math.random()*999999999+1));
+  state.world={name:(name||'New Woodland').trim().slice(0,28)||'New Woodland',mode:mode==='creative'?'creative':'survival',seed};
+  state.seedInt=seedFromText(seed);state.worldSeed=seed;
+  state.mods=new Map();state.inventory=Array.from({length:36},()=>null);state.selected=0;state.day=1;state.worldSeconds=8*60*60;
+  state.player={x:.5,y:0,z:.5,vx:0,vy:0,vz:0,yaw:0,pitch:0,health:100,hunger:100,onGround:false};
+  if(isCreative()){
+    CREATIVE_BLOCKS.slice(0,9).forEach((id,i)=>state.inventory[i]={id,count:999});
+  }else{
+    state.inventory[0]={id:'berries',count:3};
+  }
+  await activateWorld();
+  await saveWorld(false);
+}
+async function activateWorld(){
+  // Remove old chunk objects and reset the procedural world.
+  for(const c of Array.from(state.chunkMap.values()))disposeChunk(c);
+  state.chunkMap.clear();state.chunkQueue=[];state.queuedKeys.clear();state.worldGroup.clear();
+  state.active=true;state.paused=false;state.overlay=null;state.menuCamera=false;
+  state.player.y=columnSurface(state.player.x,state.player.z)+.02;
+  state.player.onGround=true;state.player.vy=0;
+  const menu=$('mainMenu');menu.classList.add('hidden');$('newWorldScreen').classList.add('hidden');$('infoScreen').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('inventoryScreen').classList.add('hidden');$('craftScreen').classList.add('hidden');$('characterScreen').classList.add('hidden');
+  $('gameHud').classList.remove('hidden');$('lookPrompt').innerHTML='MOVE MOUSE OR TOUCHPAD TO LOOK <small>WASD moves in the direction you are facing</small>'; $('hudWorldName').textContent=state.world.name.toUpperCase();$('hudMode').textContent=state.world.mode.toUpperCase();
+  $('survivalVitals').classList.toggle('hidden',isCreative());$('touchControls').classList.toggle('hidden',!('ontouchstart' in window));
+  $('pauseWorldLabel').textContent=state.world.name.toUpperCase()+' · '+state.world.mode.toUpperCase();
+  state.player.yaw=Number(state.player.yaw)||0;state.player.pitch=clamp(Number(state.player.pitch)||0,-1.555,1.555);
+  state.camera.fov=getSetting('fov',75);state.camera.updateProjectionMatrix();
+  state.renderer.setClearColor(0x9fc6cf);
+  state.chunkQueue=[];state.queuedKeys.clear();queueChunksAround(state.player.x,state.player.z,getSetting('renderDistance',2));
+  // A nearby chunk is built immediately so the first frame has ground.
+  const pcx=chunkCoord(state.player.x),pcz=chunkCoord(state.player.z);
+  if(!state.chunkMap.has(chunkKey(pcx,pcz)))buildChunk(pcx,pcz);
+  applyCamera();updateHotbar();updateVitals();updateAvatarColors();
+  state.lookEngaged=true;state.pointerLocked=false;state.pointerLockPending=false;state.pointerLockDenied=false;
+  state.lastMouseX=null;state.lastMouseY=null;
+  $('lookPrompt').innerHTML='CLICK THE WORLD TO CAPTURE YOUR MOUSE <small>Then move freely for unlimited 360° look · ESC releases it</small>';
+  $('lookPrompt').classList.remove('hidden');
+  showToast(isCreative()?'Creative world ready. Build anything.':'A new wilderness awaits.');
+  setSaveStatus('saved','WORLD READY');
+  markDirty();
+}
+function showMainMenu(){
+  pausePointer();state.active=false;state.paused=true;state.overlay=null;state.menuCamera=true;
+  state.camera.position.set(state.player.x+22,19,state.player.z+31);state.camera.lookAt(state.player.x+7,7,state.player.z+5);
+  $('gameHud').classList.add('hidden');$('pauseScreen').classList.add('hidden');$('inventoryScreen').classList.add('hidden');$('craftScreen').classList.add('hidden');$('characterScreen').classList.add('hidden');$('infoScreen').classList.add('hidden');$('mainMenu').classList.remove('hidden');
+  $('continueBtn').disabled=!state.savedExists;$('continueHint').textContent=state.savedExists?'Continue your last saved woodland.':'No saved world yet. Create one to begin.';
+  if(!state.chunkMap.size)generateMenuBackdrop();
+}
+async function continueWorld(){
+  const data=await readSavedWorld();
+  if(!data){showToast('There is no saved world on this browser yet.');state.savedExists=false;$('continueBtn').disabled=true;return;}
+  try{await loadSavedData(data);showToast('Welcome back to '+state.world.name+'.');}
+  catch(e){showToast('That save could not be loaded: '+e.message);}
+}
+
+// ---------- Physics, collision, and survival ----------
+function columnSurface(x,z){
+  let top=terrainHeight(Math.floor(x),Math.floor(z));
+  // Player-made blocks can form a platform above the natural terrain.
+  for(let y=top+1;y<=Math.min(top+8,40);y++)if(getBlock(Math.floor(x),y,Math.floor(z)))top=y;
+  return Math.max(top+1,SEA_LEVEL+.82);
+}
+function bodyBlocked(x,y,z){
+  const bx=Math.floor(x),bz=Math.floor(z),by=Math.floor(y);
+  return !!getBlock(bx,by,bz)||!!getBlock(bx,by+1,bz);
+}
+function updateMovement(dt){
+  const p=state.player;
+  const forwardInput=(state.keys.KeyW||state.touchMove.forward?1:0)-(state.keys.KeyS||state.touchMove.back?1:0);
+  const sideInput=(state.keys.KeyD||state.touchMove.right?1:0)-(state.keys.KeyA||state.touchMove.left?1:0);
+  const sprint=state.keys.ShiftLeft||state.keys.ShiftRight;
+  const speed=isCreative()?8:(sprint?6.5:4.5);
+  const len=Math.hypot(forwardInput,sideInput);
+  const forward=len?forwardInput/len:0;
+  const side=len?sideInput/len:0;
+
+  // Three.js camera forward is (-sin(yaw), 0, -cos(yaw)).
+  // Use that exact horizontal direction for W/S, and its right vector for A/D.
+  const sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
+  const forwardX=-sin,forwardZ=-cos;
+  const rightX=cos,rightZ=-sin;
+  const dx=(forward*forwardX+side*rightX)*speed*dt;
+  const dz=(forward*forwardZ+side*rightZ)*speed*dt;
+  const nx=p.x+dx,nz=p.z+dz;
+
+  if(!bodyBlocked(nx,p.y+.15,p.z))p.x=nx;
+  if(!bodyBlocked(p.x,p.y+.15,nz))p.z=nz;
+
+  const center=chunkKey(chunkCoord(p.x),chunkCoord(p.z));
+  if(state.lastChunkCenter!==center)queueChunksAround(p.x,p.z,getSetting('renderDistance',2));
+
+  if(isCreative()){
+    let vertical=0;
+    if(state.keys.Space||state.touchMove.up)vertical+=1;
+    if(state.keys.ControlLeft||state.keys.ControlRight||state.touchMove.down)vertical-=1;
+    p.y+=vertical*speed*dt;p.vy=0;p.onGround=false;
+  }else{
+    if((state.keys.Space||state.touchActions.jump)&&p.onGround){p.vy=7.2;p.onGround=false;state.touchActions.jump=false;}
+    p.vy-=19*dt;p.y+=p.vy*dt;
+    const ground=columnSurface(p.x,p.z);
+    if(p.y<=ground){p.y=ground;p.vy=0;p.onGround=true;}
+    if(p.y< -12){p.y=columnSurface(0,0)+2;p.x=.5;p.z=.5;p.health=Math.max(1,p.health-15);showToast('You found your way back to camp.');}
+    if(sprint&&len>0)state.hungerClock+=dt*1.9;
+    else state.hungerClock+=dt;
+  }
+  if(!isCreative()){
+    const drain=sprint&&len>0?1/42:1/105;
+    p.hunger=Math.max(0,p.hunger-drain*dt);
+    if(p.hunger<=0)p.health=Math.max(0,p.health-.85*dt);
+    else if(p.hunger>72&&p.health<100)p.health=Math.min(100,p.health+.18*dt);
+    if(p.health<=0){p.health=100;p.hunger=Math.max(35,p.hunger);p.x=.5;p.z=.5;p.y=columnSurface(.5,.5)+1;p.vy=0;showToast('You recovered at your starting clearing.');}
+  }
+  if(len>0&&p.onGround)state.footstepClock+=dt*(sprint?1.7:1);
+  applyCamera();
+}
+function updateWorldClock(dt){
+  state.worldSeconds+=dt*34;
+  if(state.worldSeconds>=86400){state.worldSeconds-=86400;state.day++;}
+  const phase=state.worldSeconds/86400;
+  const daylight=clamp((Math.sin((phase-.25)*Math.PI*2)+.12)*.72+.34,.12,1);
+  const sky=new THREE.Color().setHSL(.53,.28,.23+.39*daylight);
+  const fog=new THREE.Color().setHSL(.53,.2,.19+.38*daylight);
+  state.scene.background.copy(sky);state.scene.fog.color.copy(fog);
+  state.ambient.intensity=.38+daylight*.78;state.sun.intensity=.12+daylight*1.16;
+  const angle=phase*Math.PI*2-Math.PI/2;
+  state.sun.position.set(Math.cos(angle)*42,Math.max(3,Math.sin(angle)*54),24);
+  const hh=Math.floor(state.worldSeconds/3600),mm=Math.floor((state.worldSeconds%3600)/60);
+  $('hudClock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' · DAY '+state.day;
+  $('hudCoordinates').textContent='X '+Math.floor(state.player.x)+' · Z '+Math.floor(state.player.z);
+}
+function updateVitals(){
+  $('healthFill').style.width=state.player.health+'%';$('hungerFill').style.width=state.player.hunger+'%';
+  $('healthText').textContent=Math.round(state.player.health);$('hungerText').textContent=Math.round(state.player.hunger);
+}
+
+// ---------- Targeting, mining, and block placement ----------
+function updateTarget(){
+  if(!state.active||state.paused||state.cameraMode==='third'&&false){state.target=null;state.selectionBox.visible=false;return;}
+  state.raycaster.setFromCamera(new THREE.Vector2(0,0),state.camera);
+  const meshes=[];for(const c of state.chunkMap.values())meshes.push(c.mesh);
+  const hits=state.raycaster.intersectObjects(meshes,false);
+  if(!hits.length){state.target=null;state.selectionBox.visible=false;$('targetLabel').textContent='';return;}
+  const hit=hits[0],lookup=hit.object.userData.faceLookup||[],meta=lookup[hit.faceIndex];
+  if(!meta){state.target=null;state.selectionBox.visible=false;return;}
+  state.target={x:meta.x,y:meta.y,z:meta.z,id:getBlock(meta.x,meta.y,meta.z)||meta.id,normal:meta.normal};
+  state.targetBlock=state.target.id;
+  state.selectionBox.position.set(meta.x+.5,meta.y+.5,meta.z+.5);state.selectionBox.visible=true;
+  $('targetLabel').textContent=displayName(state.target.id).toUpperCase();
+}
+function beginMining(){
+  if(!state.active||state.paused||!state.lookEngaged)return;
+  if(!state.target){return;}
+  if(isCreative()){breakTarget();return;}
+  const item=state.inventory[state.selected];const tool=item&&BLOCKS[item.id]&&BLOCKS[item.id].tool||1;
+  const base=BLOCKS[state.target.id]?.mine||.5;
+  const time=base/tool;
+  state.mining={key:posKey(state.target.x,state.target.y,state.target.z),target:{...state.target},duration:time,progress:0};
+  $('mineProgress').classList.remove('hidden');
+}
+function stopMining(){state.mining=null;$('mineProgress').classList.add('hidden');$('mineProgress').firstElementChild.style.width='0%';}
+function updateMining(dt){
+  if(!state.mining||!state.active||state.paused)return;
+  if(!state.target||posKey(state.target.x,state.target.y,state.target.z)!==state.mining.key){stopMining();return;}
+  state.mining.progress+=dt;
+  $('mineProgress').firstElementChild.style.width=clamp(state.mining.progress/state.mining.duration*100,0,100)+'%';
+  if(state.mining.progress>=state.mining.duration)breakTarget();
+}
+function breakTarget(){
+  if(!state.target)return;
+  const t={...state.target};const old=getBlock(t.x,t.y,t.z);if(!old)return;
+  setModified(t.x,t.y,t.z,null);
+  const drop=BLOCKS[old]?.drop||old;
+  if(!isCreative()){
+    let count=old==='berrybush'?3:1;
+    if(drop==='berries')count=3;
+    if(!addItem(drop,count))showToast('Your backpack is full.');
+  }
+  stopMining();playSound(old==='stone'?175:310,.07);showToast(isCreative()?'Block removed.':`Collected ${displayName(drop)}.` ,1300);markDirty();
+}
+function selectedItem(){return state.inventory[state.selected];}
+function setModified(x,y,z,id){
+  const k=posKey(x,y,z);state.mods.set(k,id);rebuildChunkAt(x,z);markDirty();
+}
+function placeBlock(){
+  if(!state.active||state.paused||!state.target||!state.lookEngaged)return;
+  const item=selectedItem();if(!item||!PLACEABLE.includes(item.id)){showToast('Select a block to place.');return;}
+  const t=state.target,n=t.normal;const x=t.x+n.x,y=t.y+n.y,z=t.z+n.z;
+  if(y<0||y>42)return;
+  const p=state.player;
+  if(Math.abs(x+.5-p.x)<.72&&Math.abs(z+.5-p.z)<.72&&y>=Math.floor(p.y)&&y<=Math.floor(p.y+1.8)){showToast('That space is occupied.');return;}
+  if(getBlock(x,y,z)){showToast('That space is already filled.');return;}
+  setModified(x,y,z,item.id);
+  if(!isCreative())consumeItem(item.id,1);
+  playSound(430,.045);showToast('Placed '+displayName(item.id)+'.',1100);updateHotbar();
+}
+function useSelectedItem(){
+  const item=selectedItem();if(!item)return;
+  if(BLOCKS[item.id]?.food){
+    if(!isCreative())consumeItem(item.id,1);
+    state.player.hunger=clamp(state.player.hunger+BLOCKS[item.id].food,0,100);updateVitals();showToast('A handful of wild berries restored your hunger.');markDirty();return;
+  }
+  placeBlock();
+}
+
+// ---------- Inventory and crafting ----------
+function addItem(id,count=1){
+  if(!BLOCKS[id])return false;
+  let left=count;
+  for(let i=0;i<state.inventory.length&&left>0;i++){
+    const s=state.inventory[i];if(s&&s.id===id&&s.count<MAX_STACK){const n=Math.min(left,MAX_STACK-s.count);s.count+=n;left-=n;}
+  }
+  for(let i=0;i<state.inventory.length&&left>0;i++){
+    if(!state.inventory[i]){const n=Math.min(left,MAX_STACK);state.inventory[i]={id,count:n};left-=n;}
+  }
+  updateHotbar();markDirty();return left===0;
+}
+function consumeItem(id,count=1){
+  let left=count;
+  for(let i=state.inventory.length-1;i>=0&&left>0;i--){const s=state.inventory[i];if(s&&s.id===id){const n=Math.min(left,s.count);s.count-=n;left-=n;if(s.count<=0)state.inventory[i]=null;}}
+  updateHotbar();markDirty();return left===0;
+}
+function canCraft(recipe){return Object.entries(recipe.needs).every(([id,n])=>totalItem(id)>=n);}
+function canFitItem(id,count){
+  let capacity=0;for(const s of state.inventory){if(!s)capacity+=MAX_STACK;else if(s.id===id)capacity+=Math.max(0,MAX_STACK-s.count);}
+  return capacity>=count;
+}
+function craft(recipe){
+  if(!canCraft(recipe)){ $('craftMessage').className='craft-message bad';$('craftMessage').textContent='You do not have all the materials for this recipe.';return;}
+  if(!canFitItem(recipe.makes.id,recipe.makes.count)){ $('craftMessage').className='craft-message bad';$('craftMessage').textContent='Make room in your backpack before crafting this item.';return;}
+  Object.entries(recipe.needs).forEach(([id,n])=>consumeItem(id,n));
+  addItem(recipe.makes.id,recipe.makes.count);playSound(520,.1);
+  $('craftMessage').className='craft-message good';$('craftMessage').textContent=`Crafted ${recipe.makes.count} × ${displayName(recipe.makes.id)}.`;
+  renderRecipes();updateHotbar();
+}
+function updateHotbar(){
+  const bar=$('hotbar');bar.innerHTML='';
+  for(let i=0;i<9;i++){
+    const s=state.inventory[i],el=document.createElement('button');el.className='hotbar-slot'+(i===state.selected?' selected':'');el.type='button';el.title=s?displayName(s.id):'Empty slot';
+    el.innerHTML=`<span class="slot-number">${i+1}</span><span class="slot-glyph">${s?glyph(s.id):''}</span>${s&&s.count>1?`<span class="slot-count">${s.count>64?'∞':s.count}</span>`:''}`;
+    el.addEventListener('click',()=>{state.selected=i;updateHotbar();});bar.appendChild(el);
+  }
+  const item=selectedItem();$('selectedItemName').textContent=item?displayName(item.id).toUpperCase():'EMPTY HANDS';
+}
+function renderInventory(){
+  const grid=$('inventoryGrid');grid.innerHTML='';
+  if(isCreative()){
+    CREATIVE_BLOCKS.concat(['berries']).forEach(id=>{
+      const s=document.createElement('button');s.className='inv-slot';s.innerHTML=`<span class="slot-glyph">${glyph(id)}</span><span class="slot-caption">${displayName(id)}</span>`;
+      s.addEventListener('click',()=>{state.inventory[state.selected]={id,count:999};updateHotbar();showToast(displayName(id)+' selected.');});grid.appendChild(s);
+    });
+    for(let i=CREATIVE_BLOCKS.length+1;i<36;i++){const e=document.createElement('div');e.className='inv-slot';grid.appendChild(e);}
+  }else{
+    state.inventory.forEach((item,i)=>{
+      const s=document.createElement('button');s.className='inv-slot'+(state.inventoryPick===i?' active':'');
+      s.innerHTML=item?`<span class="slot-number">${i+1}</span><span class="slot-glyph">${glyph(item.id)}</span><span class="slot-count">${item.count}</span><span class="slot-caption">${displayName(item.id)}</span>`:`<span class="slot-number">${i+1}</span>`;
+      s.addEventListener('click',()=>onInventorySlot(i));grid.appendChild(s);
+    });
+  }
+  const hot=$('inventoryHotbar');hot.innerHTML='';
+  for(let i=0;i<9;i++){
+    const item=state.inventory[i],s=document.createElement('button');s.className='inv-slot'+(i===state.selected?' active':'');
+    s.innerHTML=item?`<span class="slot-glyph">${glyph(item.id)}</span><span class="slot-count">${item.count>64?'∞':item.count}</span><span class="slot-caption">${displayName(item.id)}</span>`:'';
+    s.addEventListener('click',()=>onInventorySlot(i));hot.appendChild(s);
+  }
+  updateItemDetail();
+}
+function onInventorySlot(i){
+  if(state.inventoryPick===null){state.inventoryPick=i;updateItemDetail();renderInventory();return;}
+  if(state.inventoryPick===i){state.inventoryPick=null;updateItemDetail();renderInventory();return;}
+  const temp=state.inventory[i];state.inventory[i]=state.inventory[state.inventoryPick];state.inventory[state.inventoryPick]=temp;state.inventoryPick=null;updateHotbar();renderInventory();markDirty();
+}
+function updateItemDetail(){
+  const item=state.inventoryPick!==null?state.inventory[state.inventoryPick]:selectedItem();
+  $('itemDetail').innerHTML=item?`<span class="detail-glyph">${glyph(item.id)}</span><b>${displayName(item.id)}</b><br>Quantity: ${item.count}<br><span>${BLOCKS[item.id]?.food?'Restores hunger when used.':BLOCKS[item.id]?.place?'Can be placed into the world.':BLOCKS[item.id]?.tool?'Improves mining speed.':'A useful wilderness resource.'}</span>`:'Choose an item to view its details.';
+}
+function renderRecipes(){
+  const list=$('recipeList');list.innerHTML='';
+  RECIPES.forEach(recipe=>{
+    const can=canCraft(recipe);const el=document.createElement('div');el.className='recipe'+(state.activeRecipe===recipe.id?' selected':'');
+    const need=Object.entries(recipe.needs).map(([id,n])=>`${n} ${displayName(id)} (${totalItem(id)})`).join(' · ');
+    el.innerHTML=`<div class="recipe-glyph">${recipe.glyph}</div><div><div class="recipe-name">${recipe.name}</div><div class="recipe-requirements">${need}</div></div><button class="btn ${can?'primary':'secondary'}" ${can?'':'disabled'}>${can?'CRAFT':'MISSING'}</button>`;
+    el.querySelector('button').addEventListener('click',()=>{state.activeRecipe=recipe.id;craft(recipe);renderRecipes();});
+    el.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON'){state.activeRecipe=recipe.id;$('craftMessage').className='craft-message';$('craftMessage').textContent=recipe.desc+' Output: '+recipe.makes.count+' × '+displayName(recipe.makes.id)+'.';renderRecipes();}});
+    list.appendChild(el);
+  });
+}
+function openInventory(){if(!state.active||state.paused&&state.overlay!=='inventory')return;state.paused=true;state.overlay='inventory';pausePointer();state.inventoryPick=null;renderInventory();$('inventoryScreen').classList.remove('hidden');$('lookPrompt').classList.add('hidden');}
+function closeInventory(){ $('inventoryScreen').classList.add('hidden');state.overlay=null;state.paused=false;resumeLookPrompt();saveWorld(false);}
+function openCraft(){if(!state.active)return;state.paused=true;state.overlay='craft';pausePointer();state.activeRecipe=null;$('craftMessage').className='craft-message';$('craftMessage').textContent='Choose a recipe to see what it needs.';renderRecipes();$('craftScreen').classList.remove('hidden');$('lookPrompt').classList.add('hidden');}
+function closeCraft(){$('craftScreen').classList.add('hidden');state.overlay=null;state.paused=false;resumeLookPrompt();saveWorld(false);}
+
+// ---------- Menus, options, character ----------
+function openInfo(title,eyebrow,body,returnTo){
+  state.infoReturn=returnTo||'main';$('infoTitle').textContent=title;$('infoEyebrow').textContent=eyebrow||'WOODLANDS';$('infoBody').innerHTML=body;$('infoScreen').classList.remove('hidden');
+}
+function closeInfo(){$('infoScreen').classList.add('hidden');}
+function controlsMarkup(){
+  const rows=[['W A S D','Move around'],['MOUSE / TOUCHPAD','Move cursor to look around'],['LEFT CLICK','Break the targeted block'],['RIGHT CLICK','Place block / eat selected food'],['E','Open inventory'],['Q','Open crafting'],['SPACE','Jump / fly upward'],['SHIFT','Sprint in Survival'],['CTRL','Fly downward in Creative'],['1–9 / WHEEL','Select hotbar item'],['V','Switch camera view'],['ESC','Pause / close a panel']];
+  return `<table class="controls-table">${rows.map(r=>`<tr><td>${r[0].split(' ').map(k=>`<span class="keycap">${k}</span>`).join(' ')}</td><td>${r[1]}</td></tr>`).join('')}</table><p class="setting-note">Move the mouse or laptop touchpad while the game is active. Camera look does not require clicking or pointer lock.</p>`;
+}
+function optionsMarkup(){
+  return `<div class="setting-row"><div><div class="setting-name">Mouse sensitivity</div><div class="setting-note">Camera response while looking around</div></div><div class="setting-control"><input id="optSensitivity" type="range" min="0.0008" max="0.01" step="0.0002" value="${getSetting('sensitivity',.0035)}"><span id="optSensitivityValue" class="setting-value">${Math.round(getSetting('sensitivity',.0035)*10000)/10}</span></div></div>
+  <div class="setting-row"><div><div class="setting-name">Field of view</div><div class="setting-note">Wider view shows more of the landscape</div></div><div class="setting-control"><input id="optFov" type="range" min="60" max="100" step="1" value="${getSetting('fov',75)}"><span id="optFovValue" class="setting-value">${getSetting('fov',75)}°</span></div></div>
+  <div class="setting-row"><div><div class="setting-name">Render distance</div><div class="setting-note">Number of chunks around the player</div></div><div class="setting-control"><select id="optDistance" class="text-input"><option value="1" ${getSetting('renderDistance',2)===1?'selected':''}>Near</option><option value="2" ${getSetting('renderDistance',2)===2?'selected':''}>Balanced</option><option value="3" ${getSetting('renderDistance',2)===3?'selected':''}>Far</option></select></div></div>
+  <div class="setting-row"><div><div class="setting-name">Show performance counter</div><div class="setting-note">Displays an approximate frame rate</div></div><div class="setting-control"><input id="optFps" class="check-toggle" type="checkbox" ${getSetting('showFPS',false)?'checked':''}></div></div>
+  <div class="setting-row"><div><div class="setting-name">Sound effects</div><div class="setting-note">Volume of simple interface and block sounds</div></div><div class="setting-control"><input id="optSound" type="range" min="0" max="1" step=".05" value="${getSetting('soundVolume',.25)}"><span id="optSoundValue" class="setting-value">${Math.round(getSetting('soundVolume',.25)*100)}%</span></div></div>
+  <div class="setting-row"><div><div class="setting-name">Fullscreen</div><div class="setting-note">Expand the game to the available screen</div></div><div class="setting-control"><button id="optFullscreen" class="btn small secondary">TOGGLE</button></div></div>
+  <button id="settingsApply" class="btn primary wide" style="margin-top:18px">APPLY SETTINGS</button>`;
+}
+function bindOptions(){
+  const sens=$('optSensitivity'),fov=$('optFov'),sound=$('optSound');if(!sens)return;
+  sens.addEventListener('input',()=>{$('optSensitivityValue').textContent=(Number(sens.value)*10000/10).toFixed(1);});
+  fov.addEventListener('input',()=>{$('optFovValue').textContent=fov.value+'°';});
+  sound.addEventListener('input',()=>{$('optSoundValue').textContent=Math.round(Number(sound.value)*100)+'%';});
+  $('optFullscreen').addEventListener('click',toggleFullscreen);
+  $('settingsApply').addEventListener('click',()=>{
+    state.settings.sensitivity=Number(sens.value);state.settings.fov=Number(fov.value);state.settings.renderDistance=Number($('optDistance').value);state.settings.showFPS=$('optFps').checked;state.settings.soundVolume=Number(sound.value);
+    state.camera.fov=state.settings.fov;state.camera.updateProjectionMatrix();saveSettings();
+    if(state.active)queueChunksAround(state.player.x,state.player.z,state.settings.renderDistance);
+    closeInfo();showToast('Settings applied.');
+  });
+}
+function showOptions(){openInfo('Options','TUNE YOUR EXPERIENCE',optionsMarkup(),state.active?'pause':'main');bindOptions();}
+function showControls(){openInfo('Controls','LEARN THE TRAIL',controlsMarkup(),state.active?'pause':'main');}
+function openCharacter(){
+  $('characterScreen').classList.remove('hidden');renderCharacterOptions();updateCharacterColors();
+}
+function renderCharacterOptions(){
+  const palettes={skin:['#f1c7a1','#d7a17c','#bd825e','#8e5c45','#654536'],hair:['#2e2925','#49352d','#8a5735','#c5a16e','#a94e43','#d4d0c5'],outfit:['#668a62','#587b9a','#ad7b50','#856d9f','#a65d5b','#c0a45d']};
+  [['skin','skinSwatches'],['hair','hairSwatches'],['outfit','outfitSwatches']].forEach(([key,id])=>{
+    const el=$(id);el.innerHTML='';palettes[key].forEach(color=>{const b=document.createElement('button');b.className='swatch'+(state.character[key]===color?' selected':'');b.style.background=color;b.title=color;b.addEventListener('click',()=>{state.character[key]=color;renderCharacterOptions();updateCharacterColors();});el.appendChild(b);});
+  });
+  $('hairStyle').value=state.character.hairStyle||'short';
+  $('hairStyle').onchange=()=>{state.character.hairStyle=$('hairStyle').value;updateCharacterColors();};
+}
+function updateCharacterColors(){
+  const p=$('characterPreview');if(!p)return;
+  p.querySelector('.avatar-head').style.background=state.character.skin;p.querySelector('.avatar-hair').style.background=state.character.hair;p.querySelector('.avatar-body').style.background=state.character.outfit;
+  p.classList.remove('hair-long','hair-spiky');if(state.character.hairStyle==='long')p.classList.add('hair-long');if(state.character.hairStyle==='spiky')p.classList.add('hair-spiky');
+}
+function saveCharacterChoice(){$('characterScreen').classList.add('hidden');saveCharacter();updateAvatarColors();markDirty();showToast('Character appearance saved.');}
+function toggleFullscreen(){
+  const el=document.documentElement;
+  if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(()=>showToast('Fullscreen is blocked here. Press F11 in your browser.'));}
+  else if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+}
+
+// ---------- Input and pointer control ----------
+function initInputs(){
+  window.addEventListener('keydown',e=>{
+    const code=e.code;
+    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))e.preventDefault();
+    state.keys[code]=true;
+    if(e.repeat)return;
+    if(code==='Escape'){handleEscape();return;}
+    if(!state.active||state.paused)return;
+    if(code==='KeyE'){openInventory();return;}
+    if(code==='KeyQ'){openCraft();return;}
+    if(code==='KeyV'){setCameraMode(state.cameraMode==='first'?'third':'first');return;}
+    if(code.startsWith('Digit')){const n=Number(code.slice(5));if(n>=1&&n<=9){state.selected=n-1;updateHotbar();}}
+  });
+  window.addEventListener('keyup',e=>{state.keys[e.code]=false;});
+  window.addEventListener('blur',()=>{state.keys=Object.create(null);state.touchMove=Object.create(null);stopMining();});
+  window.addEventListener('wheel',e=>{if(!state.active||state.paused)return;state.selected=(state.selected+(e.deltaY>0?1:8))%9;updateHotbar();},{passive:true});
+  $('hudPauseBtn').addEventListener('click',()=>pauseGame(false));
+  $('continueBtn').addEventListener('click',continueWorld);
+  $('newWorldBtn').addEventListener('click',()=>{$('newWorldScreen').classList.remove('hidden');$('worldSeed').value='';});
+  $('randomSeedBtn').addEventListener('click',()=>{$('worldSeed').value=String(Math.floor(Math.random()*999999999+1));});
+  document.querySelectorAll('.mode-card').forEach(btn=>btn.addEventListener('click',()=>{state.modeChoice=btn.dataset.mode;document.querySelectorAll('.mode-card').forEach(b=>b.classList.toggle('selected',b===btn));}));
+  $('startWorldBtn').addEventListener('click',()=>createNewWorld($('worldName').value,state.modeChoice,$('worldSeed').value));
+  $('characterBtn').addEventListener('click',openCharacter);$('controlsBtn').addEventListener('click',showControls);$('optionsBtn').addEventListener('click',showOptions);
+  $('fullscreenBtn').addEventListener('click',toggleFullscreen);
+  $('resumeBtn').addEventListener('click',resumeGame);$('pauseOptionsBtn').addEventListener('click',showOptions);$('pauseControlsBtn').addEventListener('click',showControls);
+  $('saveBtn').addEventListener('click',()=>saveWorld(true));$('mainMenuBtn').addEventListener('click',async()=>{await saveWorld(false);showMainMenu();});
+  $('backupExportBtn').addEventListener('click',exportBackup);$('backupImportInput').addEventListener('change',importBackup);
+  $('inventoryCloseBtn').addEventListener('click',closeInventory);$('craftCloseBtn').addEventListener('click',closeCraft);
+  $('characterSaveBtn').addEventListener('click',saveCharacterChoice);
+  $('infoBackBtn').addEventListener('click',closeInfo);
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.close;$(id).classList.add('hidden');if(id==='inventoryScreen')closeInventory();if(id==='craftScreen')closeCraft();
+  }));
+  $('touchControls').querySelectorAll('[data-move]').forEach(b=>{
+    const dir=b.dataset.move;const on=()=>{state.touchMove[dir]=true;};const off=()=>{state.touchMove[dir]=false;};
+    b.addEventListener('touchstart',e=>{e.preventDefault();on();},{passive:false});b.addEventListener('touchend',off);b.addEventListener('touchcancel',off);b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);
+  });
+  $('touchControls').querySelectorAll('[data-action]').forEach(b=>{
+    const a=b.dataset.action;b.addEventListener('touchstart',e=>{e.preventDefault();if(a==='break')beginMining();else if(a==='place')placeBlock();else state.touchActions.jump=true;},{passive:false});
+    b.addEventListener('touchend',()=>{if(a==='break')stopMining();});
+    b.addEventListener('mousedown',()=>{if(a==='break')beginMining();else if(a==='place')placeBlock();else state.touchActions.jump=true;});b.addEventListener('mouseup',()=>{if(a==='break')stopMining();});
+  });
+}
+function handleEscape(){
+  if(!$('infoScreen').classList.contains('hidden')){closeInfo();return;}
+  if(!$('characterScreen').classList.contains('hidden')){$('characterScreen').classList.add('hidden');return;}
+  if(!$('newWorldScreen').classList.contains('hidden')){$('newWorldScreen').classList.add('hidden');return;}
+  if(state.overlay==='inventory'){closeInventory();return;}
+  if(state.overlay==='craft'){closeCraft();return;}
+  if(!$('pauseScreen').classList.contains('hidden')){resumeGame();return;}
+  if(state.active)pauseGame(false);
+}
+function pausePointer(){
+  // Release mouse capture whenever a menu opens so buttons remain usable.
+  if(document.pointerLockElement){try{document.exitPointerLock();}catch(e){}}
+  state.pointerLocked=false;state.pointerLockPending=false;
+  state.lastMouseX=null;state.lastMouseY=null;
+}
+function requestMouseCapture(){
+  const canvas=$('gameCanvas');
+  if(state.pointerLocked||state.pointerLockPending)return true;
+  if(!canvas.requestPointerLock){
+    state.pointerLockDenied=true;
+    showToast('Mouse lock is unavailable here. Move the cursor over the game to look.');
+    return false;
+  }
+  try{
+    state.pointerLockPending=true;
+    const result=canvas.requestPointerLock();
+    if(result&&typeof result.then==='function'){
+      result.catch(()=>{
+        state.pointerLockPending=false;state.pointerLockDenied=true;
+        $('lookPrompt').innerHTML='MOUSE LOCK UNAVAILABLE <small>Move the cursor over the game to look; right-drag also works</small>';
+        $('lookPrompt').classList.remove('hidden');
+        showToast('Browser blocked mouse lock. Using cursor-look fallback.');
+      });
+    }
+    return true;
+  }catch(err){
+    state.pointerLockPending=false;state.pointerLockDenied=true;
+    $('lookPrompt').innerHTML='MOUSE LOCK UNAVAILABLE <small>Move the cursor over the game to look</small>';
+    $('lookPrompt').classList.remove('hidden');
+    return false;
+  }
+}
+function onPointerLockChange(){
+  const locked=document.pointerLockElement===$('gameCanvas');
+  state.pointerLocked=locked;state.pointerLockPending=false;
+  state.lastMouseX=null;state.lastMouseY=null;
+  if(locked){
+    state.pointerLockDenied=false;state.lookEngaged=true;
+    $('lookPrompt').classList.add('hidden');
+    showToast('Mouse captured. Move freely to look around.',1400);
+  }else if(state.active&&!state.paused){
+    state.lookEngaged=true;
+    $('lookPrompt').innerHTML='CLICK TO RECENTER THE MOUSE <small>Cursor-look fallback is still available</small>';
+    $('lookPrompt').classList.remove('hidden');
+  }
+}
+function onPointerLockError(){
+  state.pointerLocked=false;state.pointerLockPending=false;state.pointerLockDenied=true;
+  if(state.active&&!state.paused){
+    $('lookPrompt').innerHTML='MOUSE LOCK BLOCKED <small>Move the cursor over the game to look; right-drag also works</small>';
+    $('lookPrompt').classList.remove('hidden');
+    showToast('This browser frame blocked mouse lock. Cursor-look fallback enabled.');
+  }
+}
+function resumeLookPrompt(){
+  if(state.active){
+    state.lookEngaged=true;state.lastMouseX=null;state.lastMouseY=null;
+    if(!state.pointerLocked){
+      $('lookPrompt').innerHTML='CLICK TO RECENTER THE MOUSE <small>Or move the cursor over the world to look</small>';
+      $('lookPrompt').classList.remove('hidden');
+    }
+  }
+}
+function resumeGame(){
+  $('pauseScreen').classList.add('hidden');$('infoScreen').classList.add('hidden');state.overlay=null;state.paused=false;resumeLookPrompt();
+}
+function pauseGame(silent){
+  if(!state.active)return;
+  state.paused=true;state.overlay='pause';stopMining();pausePointer();$('lookPrompt').classList.add('hidden');$('pauseScreen').classList.remove('hidden');
+  saveWorld(false);if(!silent)showToast('Game paused.');
+}
+function onCanvasClick(e){
+  if(!state.active||state.paused)return;
+  // Pointer Lock must be requested directly from a user activation.
+  // The canvas click is the intentional gesture that centers the mouse.
+  if(!state.pointerLocked&&!state.pointerLockDenied){requestMouseCapture();}
+}
+function onCanvasMouseDown(e){
+  if(!state.active||state.paused)return;
+  if(e.button===0){
+    e.preventDefault();
+    // First click only captures the mouse; the next click starts mining.
+    if(!state.pointerLocked){return;}
+    beginMining();
+  }
+  else if(e.button===2){e.preventDefault();useSelectedItem();}
+}
+function onWindowMouseUp(e){
+  if(e.button===0)stopMining();
+}
+function applyLookDelta(dx,dy){
+  if(!Number.isFinite(dx)||!Number.isFinite(dy))return;
+  const sens=getSetting('sensitivity',.0035);
+  state.player.yaw-=dx*sens;
+  // Keep yaw numerically small while allowing unlimited 360° rotation.
+  state.player.yaw=Math.atan2(Math.sin(state.player.yaw),Math.cos(state.player.yaw));
+  // 1.555 rad is just under 90°, allowing the player to look almost straight down/up.
+  state.player.pitch=clamp(state.player.pitch-dy*sens,-1.555,1.555);
+  applyCamera();
+}
+function onMouseMove(e){
+  if(!state.active||state.paused)return;
+  if(state.pointerLocked){
+    // movementX/Y continue changing while the OS cursor stays centered.
+    applyLookDelta(e.movementX||0,e.movementY||0);
+    return;
+  }
+  // Fallback for browsers/Apps Script frames that deny pointer lock.
+  // Only rotate while the pointer is over the canvas, not over menus/HUD.
+  const canvas=$('gameCanvas'),rect=canvas.getBoundingClientRect();
+  const x=e.clientX,y=e.clientY;
+  const overCanvas=x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
+  const overControl=e.target&&e.target.closest&&e.target.closest('button,input,select,textarea,.modal-card,.overlay-card');
+  if(!overCanvas||overControl){state.lastMouseX=null;state.lastMouseY=null;return;}
+  if(state.lastMouseX===null||state.lastMouseY===null){state.lastMouseX=x;state.lastMouseY=y;return;}
+  const dx=x-state.lastMouseX,dy=y-state.lastMouseY;
+  state.lastMouseX=x;state.lastMouseY=y;
+  // Ignore implausible jumps caused by refocusing the browser tab.
+  if(Math.abs(dx)>250||Math.abs(dy)>250)return;
+  applyLookDelta(dx,dy);
+}
+
+function onTouchStart(e){
+  if(!state.active||state.paused)return;
+  if(e.touches.length){state.touchLook={x:e.touches[0].clientX,y:e.touches[0].clientY};state.lookEngaged=true;$('lookPrompt').classList.add('hidden');}
+}
+function onTouchMove(e){
+  if(!state.active||state.paused||!state.touchLook||!e.touches.length)return;
+  e.preventDefault();
+  const t=e.touches[0],dx=t.clientX-state.touchLook.x,dy=t.clientY-state.touchLook.y;
+  applyLookDelta(dx*2.0,dy*2.0);
+  state.touchLook={x:t.clientX,y:t.clientY};
+}
+function onTouchEnd(){state.touchLook=null;}
+
+// ---------- Export/import backup ----------
+function exportBackup(){
+  if(!state.world){showToast('No active world to export.');return;}
+  const data=currentSaveObject(),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='woodlands-'+state.world.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('World backup exported.');
+}
+async function importBackup(e){
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{const data=JSON.parse(await file.text());if(!confirm('Import this backup and replace the currently saved world on this browser?'))return;await loadSavedData(data);await saveWorld(false);showToast('World backup imported.');}
+  catch(err){showToast('Backup could not be imported: '+err.message);}
+  e.target.value='';
+}
+
+// ---------- Dirty state and frame loop ----------
+function markDirty(){state.needsSave=true;}
+function frame(timestamp){
+  if(!state.renderer)return;
+  const dt=state.lastFrame?Math.min((timestamp-state.lastFrame)/1000,.05):.016;state.lastFrame=timestamp;
+  try{
+    if(state.active&&!state.paused){
+      updateMovement(dt);updateWorldClock(dt);updateTarget();updateMining(dt);updateVitals();
+      state.saveElapsed+=dt;if(state.saveElapsed>=18){state.saveElapsed=0;saveWorld(false);}
+    }else if(state.active){applyCamera();updateTarget();}
+    else if(state.menuCamera){state.camera.position.x=22+Math.sin(timestamp*.00007)*1.2;state.camera.lookAt(7,7,5);}
+    processChunkQueue();
+    if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)$('toast').classList.add('hidden');}
+    state.fpsFrames++;state.fpsTime+=dt;if(state.fpsTime>=1){const fps=Math.round(state.fpsFrames/state.fpsTime);$('fpsLabel').textContent=getSetting('showFPS',false)?fps+' FPS':'WEBGL';state.fpsFrames=0;state.fpsTime=0;}
+    state.renderer.render(state.scene,state.camera);
+  }catch(err){console.error('Woodlands frame error',err);}
+  requestAnimationFrame(frame);
+}
+
+// ---------- Boot ----------
+async function boot(){
+  try{
+    loadSettings();
+    if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)$('touchControls').classList.remove('hidden');
+    initEngine();
+    $('bootStatus').textContent='Checking local world saves…';
+    const save=await readSavedWorld();
+    state.savedExists=!!save;$('continueBtn').disabled=!save;
+    $('continueHint').textContent=save?'Continue your last saved woodland.':'No saved world yet. Create one to begin.';
+    $('bootScreen').style.opacity='0';setTimeout(()=>$('bootScreen').classList.add('hidden'),500);
+    $('mainMenu').classList.remove('hidden');
+    updateCharacterColors();renderCharacterOptions();
+    if(!state.dbFailed)$('bootStatus').textContent='Ready';
+  }catch(err){
+    console.error(err);$('bootScreen').classList.add('hidden');$('fatalError').classList.remove('hidden');$('fatalMessage').textContent=err&&err.message?err.message:String(err);
+  }
+}
+
+boot();
+
+})();
+</script>
+
+</body>
+</html>
